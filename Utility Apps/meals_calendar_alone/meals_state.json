@@ -6,7 +6,7 @@
                 "name": "week1",
                 "meals": [
                     {
-                        "lunch": "croquetes, arroz",
+                        "lunch": "frango, arroz",
                         "dinner": "sopa"
                     },
                     {
@@ -14,11 +14,12 @@
                         "dinner": "sopa"
                     },
                     {
-                        "lunch": "croquetes, batatas",
+                        "lunch": "doradinhos, batatas",
                         "dinner": "sopa"
                     },
                     {
-                        "lunch": "tosta mista"
+                        "lunch": "tosta mista",
+                        "dinner": "sopa"
                     }
                 ]
             }
