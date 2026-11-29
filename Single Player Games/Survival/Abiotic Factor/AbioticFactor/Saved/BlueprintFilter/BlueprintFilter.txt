@@ -1,0 +1,732 @@
+# ABF-BlueprintFilter 1
+# ContentVersion 2026110701
+
+
+Block /Script/CoreUObject
+Block /Script/Engine
+Block /Script/CoreUObject.Object
+
+
+Allow /Script/Engine.ActorComponent
+Allow /Script/Engine.Actor
+Allow /Script/UMG.Visual
+
+
+Allow /Script/AbioticFactor
+Allow /Script/CoreUObject.Interface
+Allow /Script/AbioticFactor.BuffDebuffObject
+Allow /Game/Blueprints/Libraries/AbioticFunctionLibrary.AbioticFunctionLibrary_C
+Allow /Game/Blueprints/Libraries/EffectsFunctionLibrary.EffectsFunctionLibrary_C
+Allow /Game/Blueprints/Libraries/ItemFunctionLibrary.ItemFunctionLibrary_C
+Allow /Game/Blueprints/Libraries/PlatformFunctionLibrary.PlatformFunctionLibrary_C
+Allow /Game/Blueprints/Libraries/UIFunctionLibrary.UIFunctionLibrary_C
+Allow /Game/GenericRadialMenus/Blueprints/BP_RadialMenuHelpers.BP_RadialMenuHelpers_C
+Allow /Engine/EditorBlueprintResources/StandardMacros.StandardMacros_C
+
+Allow /Script/Engine.GameplayStatics
+Allow /Script/Engine.BlueprintMapLibrary
+Allow /Script/Engine.BlueprintSetLibrary
+Allow /Script/Engine.DataTableFunctionLibrary
+Allow /Script/Engine.KismetMaterialLibrary
+Allow /Script/Engine.KismetInputLibrary
+Allow /Script/Engine.KismetNodeHelperLibrary
+Allow /Script/Engine.KismetMathLibrary
+Allow /Script/Engine.KismetStringLibrary
+Allow /Script/Engine.KismetTextLibrary
+Allow /Script/Engine.KismetArrayLibrary
+Allow /Script/Engine.KismetSystemLibrary
+Allow /Script/Engine.KismetRenderingLibrary
+Allow /Script/Engine.KismetGuidLibrary
+Allow /Script/Engine.KismetStringTableLibrary
+Allow /Script/Engine.KismetInternationalizationLibrary
+
+
+Allow /Script/Engine.Canvas
+
+
+Allow /Script/Engine.StreamableRenderAsset
+Allow /Script/Engine.SoundBase
+Allow /Script/Engine.MaterialInterface
+Allow /Script/Engine.AnimInstance
+Allow /Script/Engine.AnimationAsset
+Allow /Script/Engine.AnimNotify
+Allow /Script/Engine.AnimNotifyState
+Allow /Script/Engine.CurveBase
+Allow /Script/Engine.DamageType
+Allow /Script/Engine.CameraShakeBase
+Allow /Script/Engine.CameraModifier
+Allow /Script/Engine.SkeletalMeshSocket
+Allow /Script/Engine.StaticMeshSocket
+Allow /Script/Engine.Skeleton
+Block /Script/Engine.Skeleton AddCompatibleSkeleton
+Block /Script/Engine.Skeleton AddCompatibleSkeletonSoft
+Allow /Script/Engine.PhysicsAsset
+Allow /Script/Engine.PhysicalMaterialMask
+Allow /Script/Engine.MaterialParameterCollection
+Allow /Script/Engine.SoundAttenuation
+Allow /Script/Engine.SoundConcurrency
+Allow /Script/Engine.ReverbEffect
+Allow /Script/Engine.DialogueWave
+Allow /Script/Engine.ForceFeedbackEffect
+Allow /Script/Engine.ForceFeedbackAttenuation
+Allow /Script/Engine.ParticleSystem
+Allow /Script/Engine.BlueprintAsyncActionBase
+
+
+Block /Script/Engine.GameSession
+Block /Script/Engine.GameNetworkManager
+Block /Script/Engine.WorldSettings
+Block /Script/Engine.Subsystem
+Block /Script/Engine.LevelStreaming
+Block /Script/Engine.GameModeBase
+Block /Script/Engine.GameStateBase
+Block /Script/Engine.GameInstance
+Block /Script/Engine.GameUserSettings
+
+
+Block /Script/Engine.AsyncActionHandleSaveGame
+Block /Script/Engine.LocalPlayerSaveGame
+Block /Script/Engine.BlueprintPathsLibrary
+Block /Script/Engine.PluginBlueprintLibrary
+Block /Script/Engine.SoundSubmix StartRecordingOutput
+Block /Script/Engine.SoundSubmix StopRecordingOutput
+Block /Script/Engine.DataLayerAsset
+Block /Script/Engine.DataLayerInstance
+Block /Script/Engine.DataLayerManager
+Block /Script/Engine.DataLayerSubsystem
+Block /Script/Engine.WorldPartitionBlueprintLibrary
+Block /Script/Engine.WorldPartitionSubsystem
+Block /Script/Engine.BlueprintPlatformLibrary
+
+
+Block /Script/Engine.GameUserSettings ApplySettings
+Block /Script/Engine.GameUserSettings ApplyResolutionSettings
+Block /Script/Engine.GameUserSettings ApplyNonResolutionSettings
+Block /Script/Engine.GameUserSettings ApplyHardwareBenchmarkResults
+Block /Script/Engine.GameUserSettings SetResolutionScaleNormalized
+Block /Script/Engine.GameUserSettings SetResolutionScaleValueEx
+Block /Script/Engine.GameUserSettings SetOverallScalabilityLevel
+Block /Script/Engine.GameUserSettings SetBenchmarkFallbackValues
+Block /Script/Engine.GameUserSettings SetViewDistanceQuality
+Block /Script/Engine.GameUserSettings SetAntiAliasingQuality
+Block /Script/Engine.GameUserSettings SetShadowQuality
+Block /Script/Engine.GameUserSettings SetGlobalIlluminationQuality
+Block /Script/Engine.GameUserSettings SetReflectionQuality
+Block /Script/Engine.GameUserSettings SetPostProcessingQuality
+Block /Script/Engine.GameUserSettings SetTextureQuality
+Block /Script/Engine.GameUserSettings SetVisualEffectQuality
+Block /Script/Engine.GameUserSettings SetFoliageQuality
+Block /Script/Engine.GameUserSettings SetShadingQuality
+Block /Script/Engine.GameUserSettings SetAudioQualityLevel
+Block /Script/Engine.GameUserSettings RunHardwareBenchmark
+Block /Script/Engine.GameUserSettings SaveSettings
+Block /Script/Engine.GameUserSettings LoadSettings
+Block /Script/Engine.GameUserSettings SetToDefaults
+Block /Script/Engine.GameUserSettings ConfirmVideoMode
+Block /Script/Engine.GameUserSettings RevertVideoMode
+Block /Script/Engine.GameUserSettings SetScreenResolution
+Block /Script/Engine.GameUserSettings SetFullscreenMode
+Block /Script/Engine.GameUserSettings SetVSyncEnabled
+Block /Script/Engine.GameUserSettings SetFrameRateLimit
+Block /Script/Engine.GameUserSettings SetDynamicResolutionEnabled
+Block /Script/Engine.GameUserSettings EnableHDRDisplayOutput
+
+
+Block /Script/Engine.DataTableFunctionLibrary FillDataTableFromCSVFile
+Block /Script/Engine.DataTableFunctionLibrary FillDataTableFromJSONFile
+Block /Script/Engine.DataTableFunctionLibrary ExportDataTableToCSVFile
+Block /Script/Engine.DataTableFunctionLibrary ExportDataTableToJSONFile
+Block /Script/Engine.LevelScriptActor RemoteEvent
+Block /Script/Engine.PlayerController SetMouseLocation
+Block /Script/Engine.PlayerState BP_GetUniqueId
+Block /Script/Engine.PlayerState BP_GetUniqueIdStr
+Block /Script/Engine.KismetSystemLibrary GetSystemPath
+Block /Script/Engine.KismetSystemLibrary ConvertToAbsolutePath
+Block /Script/Engine.KismetSystemLibrary SetEditorProperty
+Block /Script/Engine.KismetSystemLibrary ResetGamepadAssignments
+Block /Script/Engine.KismetSystemLibrary ResetGamepadAssignmentToController
+Block /Script/Engine.KismetSystemLibrary GetUniqueDeviceId
+Block /Script/Engine.KismetSystemLibrary GetDeviceId
+Block /Script/Engine.KismetSystemLibrary GetPlatformUserName
+Block /Script/Engine.KismetSystemLibrary GetPlatformUserDir
+Block /Script/Engine.KismetSystemLibrary SetWindowTitle
+Block /Script/Engine.KismetSystemLibrary ControlScreensaver
+Block /Script/Engine.KismetSystemLibrary SetUserActivity
+Block /Script/Engine.KismetSystemLibrary RegisterForRemoteNotifications
+Block /Script/Engine.KismetSystemLibrary UnregisterForRemoteNotifications
+Block /Script/Engine.KismetSystemLibrary ShowAdBanner
+Block /Script/Engine.KismetSystemLibrary HideAdBanner
+Block /Script/Engine.KismetSystemLibrary ForceCloseAdBanner
+Block /Script/Engine.KismetSystemLibrary LoadInterstitialAd
+Block /Script/Engine.KismetSystemLibrary ShowInterstitialAd
+Block /Script/Engine.KismetSystemLibrary ShowPlatformSpecificAchievementsScreen
+Block /Script/Engine.KismetSystemLibrary ShowPlatformSpecificLeaderboardScreen
+Block /Script/Engine.KismetSystemLibrary GetProjectDirectory
+Block /Script/Engine.KismetSystemLibrary GetProjectContentDirectory
+Block /Script/Engine.KismetSystemLibrary GetProjectSavedDirectory
+Block /Script/Engine.KismetSystemLibrary QuitGame
+Block /Script/Engine.KismetSystemLibrary QuitEditor
+Block /Script/Engine.KismetSystemLibrary LaunchURL
+Block /Script/Engine.KismetSystemLibrary ExecuteConsoleCommand
+Block /Script/Engine.KismetSystemLibrary GetCommandLine
+Block /Script/Engine.KismetSystemLibrary ParseCommandLine
+Block /Script/Engine.KismetSystemLibrary CollectGarbage
+Block /Script/Engine.KismetSystemLibrary K2_SetTimer
+Block /Script/Engine.KismetSystemLibrary K2_SetTimerForNextTick
+Block /Script/Engine.KismetSystemLibrary SetBoolPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetBytePropertyByName
+Block /Script/Engine.KismetSystemLibrary SetClassPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetColorPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetDoublePropertyByName
+Block /Script/Engine.KismetSystemLibrary SetFieldPathPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetFloatPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetInt64PropertyByName
+Block /Script/Engine.KismetSystemLibrary SetIntPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetInterfacePropertyByName
+Block /Script/Engine.KismetSystemLibrary SetLinearColorPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetNamePropertyByName
+Block /Script/Engine.KismetSystemLibrary SetObjectPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetRotatorPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetSoftClassPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetSoftObjectPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetStringPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetStructurePropertyByName
+Block /Script/Engine.KismetSystemLibrary SetTextPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetTransformPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetVector3fPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetVectorPropertyByName
+Block /Script/Engine.KismetSystemLibrary SetCollisionProfileNameProperty
+Block /Script/Engine.KismetArrayLibrary SetArrayPropertyByName
+Block /Script/Engine.KismetRenderingLibrary ExportRenderTarget
+Block /Script/Engine.KismetRenderingLibrary ExportTexture2D
+Block /Script/Engine.KismetRenderingLibrary ImportFileAsTexture2D
+Block /Script/Engine.KismetRenderingLibrary ImportBufferAsTexture2D
+Block /Script/Engine.KismetInternationalizationLibrary SetCurrentCulture
+Block /Script/Engine.KismetInternationalizationLibrary SetCurrentLanguage
+Block /Script/Engine.KismetInternationalizationLibrary SetCurrentLocale
+Block /Script/Engine.KismetInternationalizationLibrary SetCurrentLanguageAndLocale
+Block /Script/Engine.KismetInternationalizationLibrary SetCurrentAssetGroupCulture
+Block /Script/Engine.KismetInternationalizationLibrary ClearCurrentAssetGroupCulture
+
+Block /Script/Engine.GameplayStatics CreatePlayerFromPlatformUser
+Block /Script/Engine.GameplayStatics SetPlayerControllerID
+Block /Script/Engine.GameplayStatics SetPlayerPlatformUserId
+Block /Script/Engine.GameplayStatics SetSubtitlesEnabled
+Block /Script/Engine.GameplayStatics SetSoundMixClassOverride
+Block /Script/Engine.GameplayStatics ClearSoundMixClassOverride
+Block /Script/Engine.GameplayStatics SetBaseSoundMix
+Block /Script/Engine.GameplayStatics SetActiveSpatialPluginByName
+Block /Script/Engine.GameplayStatics CreateSaveGameObject
+Block /Script/Engine.GameplayStatics SaveGameToMemory
+Block /Script/Engine.GameplayStatics SaveDataToSlot
+Block /Script/Engine.GameplayStatics AsyncSaveGameToSlot
+Block /Script/Engine.GameplayStatics SaveGameToSlot
+Block /Script/Engine.GameplayStatics DoesSaveGameExist
+Block /Script/Engine.GameplayStatics LoadGameFromMemory
+Block /Script/Engine.GameplayStatics LoadDataFromSlot
+Block /Script/Engine.GameplayStatics AsyncLoadGameFromSlot
+Block /Script/Engine.GameplayStatics LoadGameFromSlot
+Block /Script/Engine.GameplayStatics StripSaveGameHeader
+Block /Script/Engine.GameplayStatics DeleteGameInSlot
+Block /Script/Engine.GameplayStatics CreatePlayer
+Block /Script/Engine.GameplayStatics RemovePlayer
+Block /Script/Engine.GameplayStatics SetGamePaused
+Block /Script/Engine.GameplayStatics OpenLevel
+Block /Script/Engine.GameplayStatics OpenLevelBySoftObjectPtr
+Block /Script/Engine.GameplayStatics SetGlobalTimeDilation
+
+
+# EDITOR-ONLY GROUP
+Allow /Script/IconSuite
+Allow /Script/AnimationData
+Allow /Script/AnimationModifierLibrary
+Allow /Script/ControlRigEditor
+Allow /Script/IKRigEditor
+Allow /Script/DataValidation
+Allow /Script/EditorScriptingUtilities
+Allow /Script/WaterEditor
+Allow /Script/NiagaraEditor
+Allow /Script/LevelSequenceEditor
+Allow /Script/RigVMDeveloper
+Allow /Script/RigVMEditor
+Allow /Script/AssetTools
+Allow /Script/MaterialBaking
+Allow /Script/AnimationModifiers
+Allow /Script/AssetDefinition
+Allow /Script/BlueprintEditorLibrary
+Allow /Script/Blutility
+Allow /Script/ContentBrowser
+Allow /Script/ContentBrowserData
+Allow /Script/CurveEditor
+Allow /Script/DataLayerEditor
+Allow /Script/FoliageEdit
+Allow /Script/Kismet
+Allow /Script/LevelEditor
+Allow /Script/MaterialEditor
+Allow /Script/MovieSceneTools
+Allow /Script/Persona
+Allow /Script/ScriptableEditorWidgets
+Allow /Script/Sequencer
+Allow /Script/SequencerCore
+Allow /Script/SequenceRecorder
+Allow /Script/SkeletalMeshEditor
+Allow /Script/StaticMeshEditor
+Allow /Script/SubobjectDataInterface
+Allow /Script/SubobjectEditor
+Allow /Script/UnrealEd
+Allow /Script/ViewportInteraction
+Allow /Script/VREditor
+
+
+# UK2Node/UAnimGraphNode
+Allow /Script/AbioticFactorUncooked
+Allow /Script/ControlRigDeveloper
+Allow /Script/IKRigDeveloper
+Allow /Script/GameplayTagsEditor
+Allow /Script/ChaosVehiclesEditor
+Allow /Script/StructUtilsNodes
+Allow /Script/NiagaraBlueprintNodes
+Allow /Script/AIGraph
+Allow /Script/AnimationBlueprintLibrary
+Allow /Script/AnimGraph
+Allow /Script/BlueprintGraph
+Allow /Script/GameplayTasksEditor
+Allow /Script/UMGEditor
+
+
+# BLUEPRINT FUNCTIONS
+Allow /Script/NPC_Optimizator
+Allow /Script/VictoryBPLibrary
+Allow /Script/Paper2D
+Allow /Script/ACLPlugin
+Allow /Script/ControlRig
+Allow /Script/IKRig
+Allow /Script/AnimationSharing
+Allow /Script/EnhancedInput
+Allow /Script/ChaosVehicles
+Allow /Script/StructUtilsEngine
+Allow /Script/Water
+Allow /Script/Niagara
+Allow /Script/NiagaraAnimNotifies
+Allow /Script/AudioModulation
+Allow /Script/CableComponent
+Allow /Script/MetasoundEngine
+Allow /Script/MetasoundFrontend
+Allow /Script/RigVM
+Allow /Script/SkeletalMerging
+Allow /Script/Spatialization
+Allow /Script/Synthesis
+Allow /Script/AIModule
+Allow /Script/AnimGraphRuntime
+Allow /Script/AssetRegistry
+Allow /Script/AudioMixer
+Allow /Script/CinematicCamera
+Allow /Script/Constraints
+Allow /Script/ChaosSolverEngine
+Allow /Script/Foliage
+Allow /Script/GameplayTags
+Allow /Script/GameplayTasks
+Allow /Script/Landscape
+Allow /Script/LevelSequence
+Allow /Script/MovieScene
+Allow /Script/MovieSceneTracks
+Allow /Script/NavigationSystem
+Allow /Script/PhysicsCore
+Allow /Script/Slate
+Allow /Script/UMG
+Allow /Script/AudioExtensions
+Allow /Script/AudioLinkEngine
+Allow /Script/Buoyancy
+
+
+Allow /Script/SlateCore
+
+
+Block /Script/DataTableEditorUtilities
+Block /Script/RiderAgentTools
+Block /Script/ModioEditor
+Block /Script/ModioUGCEditor
+Block /Script/AbioticFactorEditor
+Block /Script/AbioticFactorEditorCooked
+Block /Script/BlueprintMaterialTextureNodes
+Block /Script/CurveEditorTools
+Block /Script/ObjectMixerEditor
+Block /Script/InputEditor
+Block /Script/VariantManager
+Block /Script/VariantManagerContentEditor
+Block /Script/ChaosCachingEditor
+Block /Script/LandmassEditor
+Block /Script/SkeletalMeshModifiers
+Block /Script/MediaPlayerEditor
+Block /Script/SequencerScriptingEditor
+Block /Script/GeometryCacheStreamer
+Block /Script/ModelingComponentsEditorOnly
+Block /Script/MetasoundEditor
+Block /Script/CacheTrackRecorder
+Block /Script/TakeRecorder
+Block /Script/TakeRecorderSources
+Block /Script/TakesCore
+Block /Script/TakeTrackRecorders
+Block /Script/NNEEditor
+Block /Script/PropertyAccessNode
+Block /Script/InputBlueprintNodes
+Block /Script/PythonScriptPlugin
+Block /Script/OnlineBlueprintSupport
+Block /Script/AdvancedSessions
+Block /Script/AutoSettings
+Block /Script/AutoSettingsInput
+Block /Script/CommonLoadingScreen
+Block /Script/Modio
+Block /Script/ModioEx
+Block /Script/ModioUICore
+Block /Script/ModioUGC
+Block /Script/ModioTests
+Block /Script/ModioUGCCommandlet
+Block /Script/SteamDeckExtensions
+Block /Script/UniversalVoiceChatPro
+Block /Script/OptimusCore
+Block /Script/BlueprintFileUtils
+Block /Script/GameplayCameras
+Block /Script/ChaosCloth
+Block /Script/VariantManagerContent
+Block /Script/AutomationUtils
+Block /Script/ChaosCaching
+Block /Script/DataflowEnginePlugin
+Block /Script/LocalizableMessageBlueprint
+Block /Script/MeshModelingToolsExp
+Block /Script/InterchangeFactoryNodes
+Block /Script/InterchangeNodes
+Block /Script/InterchangePipelines
+Block /Script/BinkMediaPlayer
+Block /Script/ImgMedia
+Block /Script/MediaCompositing
+Block /Script/MediaPlate
+Block /Script/ActorSequence
+Block /Script/SequencerScripting
+Block /Script/TemplateSequence
+Block /Script/OnlineSubsystemEOS
+Block /Script/OnlineSubsystemUtils
+Block /Script/ActorLayerUtilities
+Block /Script/AnalyticsBlueprintLibrary
+Block /Script/AndroidPermission
+Block /Script/ApexDestruction
+Block /Script/AssetTags
+Block /Script/AudioCapture
+Block /Script/AudioSynesthesia
+Block /Script/AudioWidgets
+Block /Script/ComputeFramework
+Block /Script/CustomMeshComponent
+Block /Script/GeometryCache
+Block /Script/GeometryCacheTracks
+Block /Script/HairStrandsCore
+Block /Script/HairStrandsDeformer
+Block /Script/ModelingComponents
+Block /Script/ProceduralMeshComponent
+Block /Script/SoundCueTemplates
+Block /Script/SoundScape
+Block /Script/SoundUtilities
+Block /Script/TraceUtilities
+Block /Script/TakeMovieScene
+Block /Script/FunctionalTesting
+Block /Script/SourceControl
+Block /Script/ToolMenus
+Block /Script/AdvancedWidgets
+Block /Script/AudioAnalyzer
+Block /Script/AugmentedReality
+Block /Script/ClothingSystemRuntimeCommon
+Block /Script/ClothingSystemRuntimeInterface
+Block /Script/ClothingSystemRuntimeNv
+Block /Script/EngineSettings
+Block /Script/DataflowEngine
+Block /Script/FieldSystemEngine
+Block /Script/GeometryCollectionEngine
+Block /Script/EyeTracker
+Block /Script/GeometryFramework
+Block /Script/HeadMountedDisplay
+Block /Script/ImageCore
+Block /Script/ImageWriteQueue
+Block /Script/InterchangeCore
+Block /Script/InterchangeEngine
+Block /Script/LiveLinkAnimationCore
+Block /Script/MediaAssets
+Block /Script/MeshDescription
+Block /Script/MovieSceneCapture
+Block /Script/MRMesh
+Block /Script/NetCore
+Block /Script/PropertyPath
+Block /Script/Renderer
+Block /Script/RuntimeAssetCache
+Block /Script/SlateRHIRenderer
+Block /Script/StaticMeshDescription
+Block /Script/TimeManagement
+Block /Script/TypedElementFramework
+Block /Script/TypedElementRuntime
+Block /Script/OnlineSubsystem
+Block /Script/ChaosVD
+Block /Script/LiveLinkInterface
+Block /Script/Overlay
+
+# Misc
+Allow /Script/AbioticFactor.ABFMeshMergeManager
+Allow /Script/AbioticFactor.GameCommandSubsystem
+Allow /Script/AbioticFactor.KeybindSubsystem
+Allow /Script/AbioticFactor.AIDirectorSubsystem
+Allow /Script/AbioticFactor.GameplayObserverSubsystem
+Allow /Script/AbioticFactor.LevelManagerSubsystem
+Allow /Script/AbioticFactor.SandboxOptionSubsystem
+Block /Script/AbioticFactor.SandboxOptionSubsystem WriteSandboxSettingsToFile
+Allow /Script/AbioticFactor.TickManagerSubsystem
+Allow /Script/AbioticFactor.WorldFlagSubsystem
+Block /Script/AbioticFactor.SaveWorldBackup
+Block /Script/AbioticFactor.SaveCurrentWorld
+Block /Script/AbioticFactor.WorldSaveFunctionLibrary
+Block /Script/UMG.AsyncTaskDownloadImage
+
+
+# GameMode
+Block /Script/AbioticFactor.AbioticGameMode
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C GenerateLootDrop
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C UpdateActorToWorldSave
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C FindRespawnPointForPlayer
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C CalculateItemDrop
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C SpawnItem
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C Find Existing Player Placed Deployable
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C DoesVehicleIDExist
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C IsActorReadyToSave
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C SpawnPet
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C SpawnPetFromItem
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C SendTextChatMessageToAllPlayers
+
+
+# PlayerController
+Block /Script/AbioticFactor.AbioticPlayerController
+Allow /Script/AbioticFactor.AbioticPlayerController ProjectWorldToScreenClamped
+Allow /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C GatherGlobalFXActors
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C AddWatermark
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_Equipment
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_Keypad
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_LabRat
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_Mushroom
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_Plant
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_Poop
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_ACH_SetBonus
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_DisplayBetaNotice
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_RejectAdminLogin
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_Stat_NPCKill
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_UnlockAchievement
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_UnlockCustomization
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Client_UpdateBannedPlayerList
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C CloseBetaNotice
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C GetBugReportURL
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C GetForumLinkURL
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Quit_Quit
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Quit_Stay
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C ReEnableStatupFade
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_AttemptAdminLogin
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_BanPlayer
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_ConfirmCharacterReplication
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_ForceWorldSave
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_KickPlayer
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_PerformPlayerDeletion
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_RemoveBan
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_SaveCustomizationSetting
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_ServerCommand
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_UpdateBannedPlayerList
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Request_UpdateDLCEntitlements
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C SaveCharacter
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C SaveWorld_CAD3B20C4604EACAD784B18E1A347CD3
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C SessionInviteAccepted
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C SetHardwareCursor
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C SetupSessionInviteWhenInGame
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C ToggleCheatMenu
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C ToggleGameCommandMenu
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Toggle_PlayerListDebug
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C UpdateModeratorState
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C Try_SpawnIntroSequence
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C MicrophoneLoopbackCallback
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C MicrophoneVolumeCallback
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C OnCursorSizeUpdated
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C OnAchievementUnlocked_Event
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C VOIPVolumeCallback
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C AttemptVOIPInit
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C IsVOIPActorValid
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C UpdatePushToTalk
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C CachedBannedPlayers
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C CheatAttempt
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C CheatMenu
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C CheatWidget
+Block /Game/Blueprints/Meta/Abiotic_PlayerController.Abiotic_PlayerController_C MainMenuRef
+
+# GameState
+Allow /Script/Engine.GameStateBase GetServerWorldTimeSeconds
+Allow /Script/AbioticFactor.AbioticGameState SetTeleporterLocation
+Allow /Script/AbioticFactor.AbioticGameState RemoveTeleporterLocation
+Allow /Script/AbioticFactor.AbioticGameState DoesLocationHaveMatchingTeleporter
+Allow /Script/AbioticFactor.AbioticGameState SanitizeTeleporterLocationMap
+Allow /Script/AbioticFactor.AbioticGameState UpdateTeleporterState
+Allow /Script/AbioticFactor.AbioticGameState GetElapsedMinutes
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C AttemptRandomSound
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C Broadcast_PlaySound2D
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C Broadcast_PlaySoundAtLocation
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C Broadcast_SequencePlay
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C Broadcast_SpawnParticleSystemAtLocation
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C CreateHitscanTracer
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C ActiveLeyakContainmentID
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C Inventory_Boxy
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C Inventory_Void
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalCompendiumEmail
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalCompendiumExploration
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalCompendiumNarrative
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalEmailsRead
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalItemsDistilled
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalItemsPickedUp
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalJournalEntries
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalRecipesResearched
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C GlobalRecipesUnlocked
+
+
+# PlayerState
+Block /Script/AbioticFactor.AbioticPlayerState
+
+
+# GameInstance
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C Display_DualTextInput_Popup
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C Display_Notice_Popup
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C Display_SingleTextInput_Popup
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C Display_YesNo_Popup
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C GetLevelGUID
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C ResetVignettes
+
+
+# Platform functions
+Block /Script/AbioticFactor.AbioticGameInstance OnlineLogin
+Block /Script/AbioticFactor.AbioticGameInstance OnlineLogout
+Block /Script/AbioticFactor.AbioticGameInstance CreatePlayerResetSave
+Block /Script/AbioticFactor.AbioticGameInstance ShowStorePurchaseUI
+Block /Script/AbioticFactor.AbioticGameInstance ClearPendingSessionInvites
+Block /Script/AbioticFactor.AbioticGameMode LoadModeratorList
+Block /Script/AbioticFactor.AbioticGameMode SaveModeratorList
+Block /Script/AbioticFactor.AbioticGameMode LoadBannedPlayerList
+Block /Script/AbioticFactor.AbioticGameMode SaveBannedPlayerList
+Block /Script/AbioticFactor.AbioticGameUserSettings SetAllowMods
+Block /Script/AbioticFactor.AbioticGameUserSettings SetCrossplaySetting
+Block /Script/AbioticFactor.AbioticGameUserSettings SetVRRSetting
+Block /Script/AbioticFactor.AbioticGameUserSettings SetLowEnergySetting
+Block /Script/AbioticFactor.AbioticGameUserSettings AddBlockedPlayer
+Block /Script/AbioticFactor.AbioticGameUserSettings RemoveBlockedPlayer
+Block /Script/AbioticFactor.AbioticGameUserSettings AddMutedPlayer
+Block /Script/AbioticFactor.AbioticGameUserSettings RemoveMutedPlayer
+Block /Script/AbioticFactor.WorldSaveFunctionLibrary RestoreSaveBackup
+Block /Script/AbioticFactor.WorldEntryItem PerformVersionUpgrade
+Block /Script/AbioticFactor.WorldEntryItem PerformCompressionUpgrade
+Block /Script/AbioticFactor.AbioticPlayerReportWidget SubmitPlayerReport
+Block /Script/AbioticFactor.AbioticFunctionLibrary InitSteamInput
+Block /Script/AbioticFactor.AbioticFunctionLibrary InitSteamdeck
+Block /Script/AbioticFactor.AchievementsSubsystem
+Allow /Script/AbioticFactor.AchievementsSubsystem HasUnlockedAchievement
+Allow /Script/AbioticFactor.AchievementsSubsystem GetAchievementStat_Int
+Allow /Script/AbioticFactor.AchievementsSubsystem GetAchievementStat_Float
+
+# Mod support
+Block /Script/AbioticFactor.AbioticGameUserSettings AddEnabledMod
+Block /Script/AbioticFactor.AbioticGameUserSettings AddEnabledMods
+Block /Script/AbioticFactor.AbioticGameUserSettings RemoveEnabledMod
+Block /Script/AbioticFactor.AbioticGameUserSettings RemoveEnabledMods
+Block /Script/AbioticFactor.AbioticGameUserSettings AddEnabledModWithDependencies
+Block /Script/AbioticFactor.AbioticGameUserSettings RemoveEnabledModWithDependents
+Block /Script/AbioticFactor.AbioticGameUserSettings SetEnabledModOrder
+Block /Script/AbioticFactor.AbioticGameUserSettings MoveEnabledMod
+Block /Script/AbioticFactor.AbioticGameUserSettings MoveEnabledModGroup
+Block /Script/AbioticFactor.AbioticModAuthCallbackProxy
+Block /Script/AbioticFactor.AbioticModAcquireCallbackProxy
+Block /Script/AbioticFactor.AbioticModListCallbackProxy
+Block /Script/AbioticFactor.AbioticModSessionFilterCallbackProxy
+Block /Script/AbioticFactorEditor.AbioticModCreateUploadWidget
+
+# IO functions
+Block /Script/AudioMixer.AudioMixerBlueprintLibrary StartRecordingOutput
+Block /Script/AudioMixer.AudioMixerBlueprintLibrary StopRecordingOutput
+Block /Script/AudioMixer.AudioMixerBlueprintLibrary PauseRecordingOutput
+Block /Script/AudioMixer.AudioMixerBlueprintLibrary ResumeRecordingOutput
+Block /Script/AudioMixer.AudioMixerBlueprintLibrary SwapAudioOutputDevice
+Block /Script/AbioticFactor.AbioticFunctionLibrary DeleteDirectory
+Block /Script/AbioticFactor.AbioticFunctionLibrary OpenFolderDirectory
+Block /Script/AbioticFactor.AbioticFunctionLibrary CopyToClipboard
+Block /Script/AbioticFactor.AbioticFunctionLibrary PasteFromClipboard
+Block /Script/AbioticFactor.AbioticFunctionLibrary GetAdminIniPath
+Block /Script/AbioticFactor.AbioticFunctionLibrary GetWorldSandboxSettingsFilePath
+
+# Settings
+Allow /Script/AutoSettings.AutoSettingWidget
+Allow /Script/AutoSettings.ToggleSetting
+Allow /Script/AutoSettings.CheckBoxSetting
+Allow /Script/AutoSettings.SelectSetting
+Allow /Script/AutoSettings.ComboBoxSetting
+Allow /Script/AutoSettings.RadioSelectSetting
+Allow /Script/AutoSettings.SpinnerSetting
+Allow /Script/AutoSettings.SliderSetting
+Allow /Script/AutoSettings.NativeSliderSetting
+Allow /Script/AutoSettings.RadioButton
+Allow /Script/AutoSettings.RadioSelect
+Allow /Script/AutoSettings.Spinner
+Allow /Script/AutoSettings.SettingOptionFactory
+Allow /Script/AutoSettings.ResolutionOptionFactory
+Allow /Script/AutoSettings.SettingValueMask
+Allow /Script/AutoSettings.ResolutionValueMask
+Allow /Script/AutoSettings.WindowModeValueMask
+Block /Script/AbioticFactor.AbioticFunctionLibrary SetMouseSmoothing
+Block /Script/AbioticFactor.AbioticFunctionLibrary EnableLumenOptimizations
+
+# Unused features
+Block /Script/MediaAssets.MediaBlueprintFunctionLibrary
+Block /Script/MediaAssets.MediaPlayer
+Block /Script/AbioticFactor.AnalyticsSubsystem
+Block /Script/AbioticFactor.AbioticGameInstance ToggleStatUnit
+Block /Script/AbioticFactor.AbioticGameInstance ToggleStatFPS
+
+# Dovrac
+Allow /Script/Dovrac
+Block /Script/Dovrac.DovracBPLibrary GetAllFoldersFromDirectory
+Block /Script/Dovrac.DovracBPLibrary DeleteFolder
+Block /Script/Dovrac.DovracBPLibrary Viewport_SetMousePosition
+Block /Script/Dovrac.DovracBPLibrary GetCustomConfigVar_String
+Block /Script/Dovrac.DovracBPLibrary GetFilesInRootAndAllSubFolders
+Block /Script/Dovrac.DovracBPLibrary SoundVolumeChange
+Block /Script/Dovrac.DovracBPLibrary GetSoundVolume
+Block /Script/Dovrac.DovracBPLibrary GetAllAxisAndActionMappingsForKey
+Block /Script/Dovrac.DovracBPLibrary GetAllAxisKeyBindings
+Block /Script/Dovrac.DovracBPLibrary GetAllActionKeyBindings
+
+# Victory
+Block /Script/VictoryBPLibrary.VictoryBPFunctionLibrary VictorySoundVolumeChange
+Block /Script/VictoryBPLibrary.VictoryBPFunctionLibrary VictoryGetSoundVolume
+
+Block /Script/AbioticFactor.AbioticFunctionLibrary GetWorldSaveFileList
+Block /Script/AbioticFactor.AbioticFunctionLibrary IsSubscribedApp
+Block /Script/AbioticFactor.AbioticFunctionLibrary ShouldUseRCON
+Block /Script/AbioticFactor.AbioticFunctionLibrary GetRCONPort
+Block /Script/AbioticFactor.AbioticFunctionLibrary GetSessionFavoriteID
+Block /Script/AbioticFactor.AbioticFunctionLibrary MarkObjectDirty
+Block /Script/AbioticFactor.AbioticFunctionLibrary InvertAlphaAndSetUITextureGroupEditorOnly
+
+
+Block /Script/Engine.BodySetup
+Block /Script/Engine.PhysicsSettings
+Allow /Script/AbioticFactor.AbioticModListItem
+Allow /Script/Blutility.EditorUtilityToolMenuEntry
+Allow /Script/Blutility.EditorUtilityToolMenuSection
+Allow /Script/UnrealEd.CommonResolutionMenuContext
+Block /Script/Engine.CheatManager
+Block /Script/AbioticFactor.AbioticSave
+Block /Game/Blueprints/ConsoleCommands/BanCommand.BanCommand_C
+Block /Game/Blueprints/ConsoleCommands/KickCommand.KickCommand_C
+Block /Game/Blueprints/ConsoleCommands/UnbanCommand.UnbanCommand_C
+
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameState.Abiotic_Survival_GameState_C PlayerCharacterInGame
+Allow /Game/Blueprints/Meta/Abiotic_GameInstance.Abiotic_GameInstance_C AssaultsEnabled
+Allow /Game/Blueprints/Meta/Abiotic_Survival_GameMode.Abiotic_Survival_GameMode_C AI_Director
+Allow /Script/AbioticFactor.AbioticUIActionRouter
+Block /Script/AbioticFactor.AbioticUIActionRouter TriggerBindCaptureActive
+
+Block /Script/AbioticFactor.AbioticMenuWidget

@@ -1,0 +1,898 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FGenericCrashContext>
+<RuntimeProperties>
+<CrashVersion>3</CrashVersion>
+<ExecutionGuid>1BD4C408488A55EC30DD40A9AFDD49F1</ExecutionGuid>
+<CrashGUID>UECC-Windows-26BBB1CE45333E3389839B806D22F147_0000</CrashGUID>
+<IsEnsure>false</IsEnsure>
+<IsStall>false</IsStall>
+<IsAssert>false</IsAssert>
+<CrashType>GPUCrash</CrashType>
+<ErrorMessage>GPU Crash dump Triggered</ErrorMessage>
+<CrashReporterMessage></CrashReporterMessage>
+<CrashReporterMessage>Attended</CrashReporterMessage>
+<ProcessId>16228</ProcessId>
+<SecondsSinceStart>5710</SecondsSinceStart>
+<IsInternalBuild>false</IsInternalBuild>
+<IsPerforceBuild>false</IsPerforceBuild>
+<IsWithDebugInfo>true</IsWithDebugInfo>
+<IsSourceDistribution>false</IsSourceDistribution>
+<GameName>UE-AbioticFactor</GameName>
+<ExecutableName>AbioticFactor-Win64-Shipping</ExecutableName>
+<BuildConfiguration>Shipping</BuildConfiguration>
+<GameSessionID></GameSessionID>
+<PlatformName>Windows</PlatformName>
+<PlatformFullName>Windows</PlatformFullName>
+<PlatformNameIni>Windows</PlatformNameIni>
+<EngineMode>Game</EngineMode>
+<EngineModeEx>Unset</EngineModeEx>
+<DeploymentName></DeploymentName>
+<EngineVersion>5.4.4-1050002+++DF+ABF</EngineVersion>
+<EngineCompatibleVersion>5.4.4-1050002+++DF+ABF</EngineCompatibleVersion>
+<CommandLine> AbioticFactor</CommandLine>
+<LanguageLCID>0</LanguageLCID>
+<AppDefaultLocale>pt-PT</AppDefaultLocale>
+<BuildVersion>++DF+ABF-CL-1050002</BuildVersion>
+<Symbols>**DF*ABF-CL-1050002-Win64-Shipping</Symbols>
+<IsUERelease>true</IsUERelease>
+<IsRequestingExit>false</IsRequestingExit>
+<UserName></UserName>
+<BaseDir>E:/Programas/Steam/steamapps/common/AbioticFactor/AbioticFactor/Binaries/Win64/</BaseDir>
+<RootDir>E:/Programas/Steam/steamapps/common/AbioticFactor/</RootDir>
+<MachineId>E158932E404103CED21D378B8D2F31CF</MachineId>
+<LoginId>e158932e404103ced21d378b8d2f31cf</LoginId>
+<EpicAccountId></EpicAccountId>
+<SourceContext></SourceContext>
+<UserDescription></UserDescription>
+<UserActivityHint></UserActivityHint>
+<CrashDumpMode>0</CrashDumpMode>
+<GameStateName>Abiotic_Survival_GameState_C</GameStateName>
+<Misc.NumberOfCores>8</Misc.NumberOfCores>
+<Misc.NumberOfCoresIncludingHyperthreads>16</Misc.NumberOfCoresIncludingHyperthreads>
+<Misc.Is64bitOperatingSystem>1</Misc.Is64bitOperatingSystem>
+<Misc.CPUVendor>AuthenticAMD</Misc.CPUVendor>
+<Misc.CPUBrand>AMD Ryzen 7 5800X 8-Core Processor             </Misc.CPUBrand>
+<Misc.PrimaryGPUBrand>AMD  Radeon RX 7800 XT</Misc.PrimaryGPUBrand>
+<Misc.OSVersionMajor>Windows 11 (26H2) [10.0.26300.9974]</Misc.OSVersionMajor>
+<Misc.OSVersionMinor></Misc.OSVersionMinor>
+<Misc.AnticheatProvider></Misc.AnticheatProvider>
+<MemoryStats.TotalPhysical>34280603648</MemoryStats.TotalPhysical>
+<MemoryStats.TotalVirtual>42333667328</MemoryStats.TotalVirtual>
+<MemoryStats.PageSize>4096</MemoryStats.PageSize>
+<MemoryStats.TotalPhysicalGB>32</MemoryStats.TotalPhysicalGB>
+<MemoryStats.AvailablePhysical>20251660288</MemoryStats.AvailablePhysical>
+<MemoryStats.AvailableVirtual>24077455360</MemoryStats.AvailableVirtual>
+<MemoryStats.UsedPhysical>3133607936</MemoryStats.UsedPhysical>
+<MemoryStats.PeakUsedPhysical>3265126400</MemoryStats.PeakUsedPhysical>
+<MemoryStats.UsedVirtual>4379467776</MemoryStats.UsedVirtual>
+<MemoryStats.PeakUsedVirtual>4698783744</MemoryStats.PeakUsedVirtual>
+<MemoryStats.bIsOOM>0</MemoryStats.bIsOOM>
+<MemoryStats.OOMAllocationSize>0</MemoryStats.OOMAllocationSize>
+<MemoryStats.OOMAllocationAlignment>0</MemoryStats.OOMAllocationAlignment>
+<NumMinidumpFramesToIgnore>2</NumMinidumpFramesToIgnore>
+<CallStack></CallStack>
+<PCallStack>
+
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2967f4e         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2969a14         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2935443         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2942519         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2946250         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 294c3df         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</PCallStack>
+<PCallStackHash>08E4D92BDEEF39CA4E8F3D95C12DA64B9C848125</PCallStackHash>
+<Threads><Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b03f49         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b19b90         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3eafaee         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3eb689c         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3eb691a         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3eb77a0         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3ebffc4         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 67f1542         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>11708</ThreadID>
+<ThreadName>GameThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17920</ThreadID>
+<ThreadName>Foreground Worker #0</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>13004</ThreadID>
+<ThreadName>Foreground Worker #1</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17544</ThreadID>
+<ThreadName>Background Worker #2</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18248</ThreadID>
+<ThreadName>Background Worker #3</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>13772</ThreadID>
+<ThreadName>Background Worker #4</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6380</ThreadID>
+<ThreadName>Background Worker #5</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6724</ThreadID>
+<ThreadName>Background Worker #6</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>1600</ThreadID>
+<ThreadName>Background Worker #7</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>14904</ThreadID>
+<ThreadName>Background Worker #8</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>5948</ThreadID>
+<ThreadName>Background Worker #9</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>5612</ThreadID>
+<ThreadName>Background Worker #10</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17392</ThreadID>
+<ThreadName>Background Worker #11</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>9484</ThreadID>
+<ThreadName>Background Worker #12</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3491a          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f1cc40          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>1536</ThreadID>
+<ThreadName>Background Worker #13</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>7316</ThreadID>
+<ThreadName>BackgroundThreadPool #0</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6236</ThreadID>
+<ThreadName>BackgroundThreadPool #1</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2ca8          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>4744</ThreadID>
+<ThreadName>FHeartBeatThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 107e120         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17572</ThreadID>
+<ThreadName>FAsyncWriter_AbioticFactor</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 316003c         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>3372</ThreadID>
+<ThreadName>FMediaTicker</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1703b73         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>1520</ThreadID>
+<ThreadName>HttpManagerThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3ed0bc6         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>11508</ThreadID>
+<ThreadName>OnlineAsyncTaskThreadSteam DefaultInstance</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 16a054          
+ntdll                         0x00007ff9dba70000 + 88fd3           
+KERNELBASE                    0x00007ff9d9060000 + ddce8           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 102ac8c         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3361f          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f3345c          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1081d96         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2d44          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>18060</ThreadID>
+<ThreadName>OutputDeviceRedirector</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>7944</ThreadID>
+<ThreadName>IOThreadPool #0</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>3920</ThreadID>
+<ThreadName>IOThreadPool #1</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17684</ThreadID>
+<ThreadName>IOThreadPool #2</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>11668</ThreadID>
+<ThreadName>IOThreadPool #3</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1fdc682         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>12076</ThreadID>
+<ThreadName>IoService</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 100da82         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>8704</ThreadID>
+<ThreadName>IoDispatcher</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10d251f         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 681e77e         
+VCRUNTIME140                  0x00007ff9c63c0000 + 19350           
+ntdll                         0x00007ff9dba70000 + 16ab3f          
+ntdll                         0x00007ff9dba70000 + c6985           
+ntdll                         0x00007ff9dba70000 + 19f3d           
+KERNELBASE                    0x00007ff9d9060000 + c569a           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10d3813         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2967f4e         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2969a14         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2935443         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2942519         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2946250         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 294c3df         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>true</IsCrashed>
+<Registers></Registers>
+<ThreadID>11772</ThreadID>
+<ThreadName>RHIInterruptThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 294c3f5         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>5272</ThreadID>
+<ThreadName>RHISubmissionThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f8174f          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f33c22          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26c1f46         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2969b94         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2964a94         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2a749ea         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2a704cf         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f20ee3          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f2d4be          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b118bb         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>8116</ThreadID>
+<ThreadName>RHIThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f8174f          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f33c22          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26c1f46         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2a7cb26         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2a7a1fc         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26a36ab         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26ec5f0         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26ebfb8         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26eb54a         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 268c5b3         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 266f566         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26a41ed         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 209c396         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 26b337f         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 269493b         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2af0f94         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b015d2         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + f2d4be          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b112b1         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b11917         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17164</ThreadID>
+<ThreadName>RenderThread 0</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd9fc         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 2b11a17         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>10516</ThreadID>
+<ThreadName>RTHeartBeat 0</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>1056</ThreadID>
+<ThreadName>PSOPrecompilePool #0</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16932</ThreadID>
+<ThreadName>PSOPrecompilePool #1</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>12832</ThreadID>
+<ThreadName>PSOPrecompilePool #2</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>9084</ThreadID>
+<ThreadName>PSOPrecompilePool #3</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>14892</ThreadID>
+<ThreadName>PSOPrecompilePool #4</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>7132</ThreadID>
+<ThreadName>PSOPrecompilePool #5</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17724</ThreadID>
+<ThreadName>PSOPrecompilePool #6</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>4312</ThreadID>
+<ThreadName>PSOPrecompilePool #7</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>11516</ThreadID>
+<ThreadName>PSOPrecompilePool #8</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17852</ThreadID>
+<ThreadName>PSOPrecompilePool #9</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>2992</ThreadID>
+<ThreadName>PSOPrecompilePool #10</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + fa2b3e          
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>3836</ThreadID>
+<ThreadName>PSOPrecompilePool #11</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd9fc         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 485cde4         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>10664</ThreadID>
+<ThreadName>ModioBackgroundThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 11b2a81         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 11b295e         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1191880         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>17932</ThreadID>
+<ThreadName>FAsyncLoadingThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd9fc         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 3d87261         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>16640</ThreadID>
+<ThreadName>ScreenSaverInhibitor</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1eedbbc         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6808</ThreadID>
+<ThreadName>AudioMixerNullCallbackThread</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1eede9a         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1eedd8e         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>12856</ThreadID>
+<ThreadName>AudioMixerRenderThread(1)</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166464          
+KERNELBASE                    0x00007ff9d9060000 + 1427f           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dee76         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 1218d72         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>6620</ThreadID>
+<ThreadName>FAsyncPurge</ThreadName>
+</Thread>
+<Thread><CallStack>ntdll                         0x00007ff9dba70000 + 166a64          
+ntdll                         0x00007ff9dba70000 + d3194           
+KERNELBASE                    0x00007ff9d9060000 + 8cca1           
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd9fc         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 50f6df3         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dd577         
+AbioticFactor-Win64-Shipping  0x00007ff7b4d90000 + 10dad61         
+KERNEL32                      0x00007ff9db2b0000 + 2dda7           
+</CallStack>
+<IsCrashed>false</IsCrashed>
+<Registers></Registers>
+<ThreadID>13016</ThreadID>
+<ThreadName>NPC_Optimizator_Thread_Facility</ThreadName>
+</Thread>
+</Threads>
+</RuntimeProperties>
+<PlatformProperties>
+<PlatformIsRunningWindows>1</PlatformIsRunningWindows>
+<IsRunningOnBattery>false</IsRunningOnBattery>
+<DriveStats.Project.Name>E:/Programas/Steam/steamapps/common/AbioticFactor/AbioticFactor/Binaries/Win64/</DriveStats.Project.Name>
+<DriveStats.Project.Type>NVMe</DriveStats.Project.Type>
+<DriveStats.Project.FreeSpaceKb>716271652</DriveStats.Project.FreeSpaceKb>
+<DriveStats.PersistentDownload.Name>C:/Users/ChouKpop/AppData/Local/AbioticFactor/Saved/PersistentDownloadDir</DriveStats.PersistentDownload.Name>
+<DriveStats.PersistentDownload.Type>NVMe</DriveStats.PersistentDownload.Type>
+<DriveStats.PersistentDownload.FreeSpaceKb>333799464</DriveStats.PersistentDownload.FreeSpaceKb>
+<PlatformCallbackResult>0</PlatformCallbackResult>
+<CrashTrigger>0</CrashTrigger>
+</PlatformProperties>
+<EngineData>
+<MatchingDPStatus>WindowsNo errors</MatchingDPStatus>
+<RHI.IntegratedGPU>false</RHI.IntegratedGPU>
+<RHI.DriverDenylisted>false</RHI.DriverDenylisted>
+<RHI.D3DDebug>false</RHI.D3DDebug>
+<RHI.Breadcrumbs>false</RHI.Breadcrumbs>
+<RHI.DRED>false</RHI.DRED>
+<RHI.DREDMarkersOnly>true</RHI.DREDMarkersOnly>
+<RHI.DREDContext>false</RHI.DREDContext>
+<RHI.Aftermath>false</RHI.Aftermath>
+<RHI.RHIName>D3D12</RHI.RHIName>
+<RHI.AdapterName>AMD  Radeon RX 7800 XT</RHI.AdapterName>
+<RHI.UserDriverVersion>AMD Software: Adrenalin Edition 26.10.1</RHI.UserDriverVersion>
+<RHI.InternalDriverVersion>32.0.32015.7029</RHI.InternalDriverVersion>
+<RHI.DriverDate>10-18-2026</RHI.DriverDate>
+<RHI.FeatureLevel>SM5</RHI.FeatureLevel>
+<RHI.GPUVendor>AMD</RHI.GPUVendor>
+<RHI.DeviceId>747E</RHI.DeviceId>
+<DeviceProfile.Name>Windows</DeviceProfile.Name>
+<Platform.AppHasFocus>false</Platform.AppHasFocus>
+<RHI.DREDHasBreadcrumbData>false</RHI.DREDHasBreadcrumbData>
+<RHI.DREDHasPageFaultData>false</RHI.DREDHasPageFaultData>
+</EngineData>
+<GameData>
+</GameData>
+</FGenericCrashContext>

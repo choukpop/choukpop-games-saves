@@ -1,0 +1,25 @@
+{
+	"version": 1,
+	"changelists": [
+		{
+			"guid": "00000000000000000000000000000000",
+			"description": "Default Uncontrolled Changelist",
+			"files": [
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/AbioticModConfig.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/Blueprints/Deployed_Bench_ChouKpopModifications.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/DT_Recipes/recipe_ChouKpopModifications_exampleitem.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/DT_Recipes/recipe_ChouKpopModifications.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/DT_Salvage/salvage_ChouKpopModifications.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/ItemTable_Craftables/ChouKpopModifications_exampleitem.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/ItemTable_Deployables_CraftingBenches/ChouKpopModifications.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/ItemTable_Deployables_CraftingBenches/NAME_PREFIX.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/ItemTable_Craftables/NAME_PREFIX_exampleitem.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/DT_Salvage/salvage_NAME_PREFIX.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/DT_Recipes/recipe_NAME_PREFIX.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/DataTables/DT_Recipes/recipe_NAME_PREFIX_exampleitem.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/Blueprints/Deployed_Bench_NAME_PREFIX.uasset",
+				"C:/Users/ChouKpop/Documents/Abiotic Factor Mods/ChouKpopModificationsFGryH/Content/UUGC_Metadata.uasset"
+			]
+		}
+	]
+}
