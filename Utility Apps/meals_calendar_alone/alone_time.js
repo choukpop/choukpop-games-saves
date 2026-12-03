@@ -129,6 +129,7 @@ function buildWeeks(startDate, weekList) {
     startDate = toDate(startDate)
 
     const firstMonday = getMondayOfWeek(startDate)
+    let dayCounter = 0
     return weekList.map(function (week, weekIndex) {
         const monday = addDays(firstMonday, weekIndex * 7)
         const firstDayOffset = weekIndex === 0 ? getWeekdayIndex(startDate) : 0
@@ -139,11 +140,19 @@ function buildWeeks(startDate, weekList) {
         }
 
         const days = WEEKDAY_NAMES.map(function (weekdayName, weekdayIndex) {
-            return {
+            const dayMeals = week.meals[weekdayIndex - firstDayOffset]
+            const day = {
                 weekdayName,
                 date: addDays(monday, weekdayIndex),
-                dayMeals: week.meals[weekdayIndex - firstDayOffset]
+                dayMeals,
+                id: null
             }
+            // Só atribui ID a dias que têm refeições definidas (dias válidos do calendário)
+            if (dayMeals) {
+                dayCounter += 1
+                day.id = dayCounter
+            }
+            return day
         })
         return { monday, days }
     })
@@ -217,7 +226,9 @@ function loadState() {
         if (!Array.isArray(weeks)) throw new Error('"meals.weeks" devia ser uma lista')
         if (weeks.length > 0 && !rawMeals.startDate) throw new Error('falta o "meals.startDate"')
 
-        return { startDate: rawMeals.startDate ?? null, meals: weeks, done: done }
+        const loadedState = { startDate: rawMeals.startDate ?? null, meals: weeks, done: done }
+        normalizeCalendar(loadedState)
+        return loadedState
     } catch (error) {
         throw new Error(`Não consegui ler ${path.basename(STATE_FILE)}: ${error.message}`)
     }
@@ -238,39 +249,38 @@ function saveState(state) {
 // ARGUMENTOS
 // ============================================================================
 function printHelp() {
-    // Função auxiliar para alinhar as colunas (Comando | Argumentos | Descrição)
     function helpLine(cmd, args, desc) {
         const col1 = cmd.padEnd(12);
         const col2 = args.padEnd(32);
 
         const styledCmd = clrYellow(col1);
         const styledArgs = args ? clrPurple(col2) : ' '.repeat(32);
-        const styledDesc = clrWhite(desc); // <-- A COR DA DESCRIÇÃO MUDOU AQUI
+        const styledDesc = clrWhite(desc);
 
         return '  ' + styledCmd + styledArgs + styledDesc;
     }
 
-    // Função para as linhas de descrição extra (alinhadas e com +4 espaços)
     function helpExtra(text) {
-        return ' '.repeat(50) + clrDim(text); // <-- 50 espaços (46 + 4) e cor branca
+        return ' '.repeat(50) + clrDim(text);
     }
 
-    // Função para alinhar os exemplos (Comando e Argumentos | Comentário)
     function helpExample(cmdArgs, comment) {
-        // Como os comandos dos exemplos são muito longos, damos-lhes mais espaço
         const col1 = cmdArgs.padEnd(64);
         const styledCmd = clrDim(col1);
-        const styledComment = clrGreen(comment); // Cor verde para os comentários/exemplos
+        const styledComment = clrGreen(comment);
 
         return '  ' + styledCmd + styledComment;
     }
 
     console.log('\n' + clrWhite('OPÇÕES DISPONÍVEIS:'));
 
-    console.log(helpLine('--complete', '<dd/mm> [refeição]', 'marca como feito (fica verde). refeição = lunch ou dinner;'));
-    console.log(helpExtra('sem refeição marca o almoço e o jantar desse dia'));
+    console.log(helpLine('--complete', '"<dia> [refeição], ..."', 'marca como feito. Obrigatório usar aspas.'));
+    console.log(helpExtra('podes separar por vírgulas e especificar a refeição (lunch/dinner) por bloco.'));
+    console.log(helpExtra('se não especificares a refeição, marca o almoço e o jantar desse dia.'));
+    console.log(helpExtra('o dia pode ser dd/mm ou #N. Com #N usa sempre aspas (senão o terminal ignora-o).'));
 
-    console.log(helpLine('--undo', '<dd/mm> [refeição]', 'desmarca (mesma lógica do --complete)'));
+    console.log(helpLine('--undo', '"<dia> [refeição], ..."', 'desmarca (mesma lógica do --complete).'));
+    console.log(helpExtra('aceita blocos separados por vírgulas e a refeição opcional em cada um.'));
     console.log(helpLine('--reset', '', 'apaga todas as refeições marcadas como feitas'));
 
     console.log(helpLine('--create', '"weekX | data | ..."', 'cria/atualiza semanas no meals_state.json.'));
@@ -278,18 +288,30 @@ function printHelp() {
     console.log(helpExtra('Uma semana com o mesmo nome é substituída; as outras ficam como estão.'));
     console.log(helpExtra('O separador de dias é o ' + clrCyan('|') + ', e a divisão lunch/dinner é o ' + clrCyan(';')));
     console.log(helpExtra('A data (dd/mm/yyyy) só é aceite na week1 e define o início do calendário.'));
-    console.log(helpExtra('Com uma data no início ("04/12 | ...") altera só esse dia (e os seguintes, um por parte).'));
+    console.log(helpExtra('Com uma data ou #N no início ("04/12 | ..." / "#3 | ...") altera só esse dia (e os seguintes, um por parte).'));
     console.log(helpExtra('Nesse modo, um lado vazio mantém o que lá estava e ' + clrCyan('-') + ' apaga essa refeição.'));
 
     console.log(helpLine('--edit', '"data | refeição | nome"', 'edita uma refeição específica.'));
     console.log(helpExtra('Se a refeição não existir, cria-a; se existir, substitui.'));
+    console.log(helpExtra('O dia pode ser dd/mm[/yyyy] ou #N (o ID que aparece na tabela).'));
     console.log(helpExtra('Se usares ' + clrYellow('--edit') + ' sem argumentos, abre o modo interativo.'));
+    console.log(helpExtra('No modo interativo não uses aspas: escreve só #1 | lunch | arroz.'));
+
+    console.log(helpLine('--remove', '"dia [| refeição]"', 'remove um dia ou só uma refeição.'));
+    console.log(helpExtra('O dia pode ser #N ou dd/mm. Sem refeição, remove o dia todo.'));
+    console.log(helpExtra('Com lunch ou dinner, remove só essa parte (e a marcação de feito).'));
+    console.log(helpExtra('Remover um dia renumera os IDs (#N) dos seguintes.'));
+    console.log(helpExtra('Em vários --remove/--edit no mesmo comando, os #N são os da tabela antes do comando.'));
+    console.log(helpExtra('podes usar vários --remove no mesmo comando.'));
 
     console.log(helpLine('--help', '', 'mostra este menu de ajuda'));
 
     console.log('\n' + clrWhite('EXEMPLOS DE --complete e --undo:'));
     console.log(helpExample('node alone_time.js --complete 16/11 lunch', ''));
     console.log(helpExample('node alone_time.js --complete 16/11', ''));
+    console.log(helpExample('node alone_time.js --complete "#1 lunch, #2"', ''));
+    console.log(helpExample('node alone_time.js --complete "#3, 30/11 dinner"', ''));
+    console.log(helpExample('node alone_time.js --undo "#3"', ''));
     console.log(helpExample('node alone_time.js --undo 16/11 lunch', ''));
     console.log(helpExample('node alone_time.js --undo 16/11', ''));
 
@@ -303,55 +325,124 @@ function printHelp() {
     console.log(helpExample('# Alterar só um dia (almoço e jantar de 04/12):', ''));
     console.log(helpExample('node alone_time.js --create "04/12 | teste; teste"', ''));
     console.log(helpExample('node alone_time.js --create "04/12 | ; jantar nova"', '(só o jantar)'));
-    console.log(helpExample('node alone_time.js --create "04/12 | -; -"', '(apaga o dia)'));
 
     console.log('\n' + clrWhite('EXEMPLOS DE --edit:'));
     console.log(helpExample('# Editar o almoço de 30/11 para "arroz de pato":', ''));
     console.log(helpExample('node alone_time.js --edit "30/11/2026 | lunch | arroz de pato"', ''));
     console.log(helpExample('# Editar vários dias ao mesmo tempo:', ''));
     console.log(helpExample('node alone_time.js --edit "30/11/2026 | lunch | frango" --edit "01/12/2026 | dinner | peixe"', ''));
+    console.log(helpExample('# Também podes usar o ID do dia (#N):', ''));
+    console.log(helpExample('node alone_time.js --edit "#1 | lunch | arroz de pato"', ''));
     console.log(helpExample('# Apagar uma refeição (usar "-" como nome):', ''));
     console.log(helpExample('node alone_time.js --edit "30/11/2026 | dinner | -"', ''));
     console.log(helpExample('# Abrir o modo interativo (mostra a tabela só com dias preenchidos):', ''));
     console.log(helpExample('node alone_time.js --edit', ''));
+
+    console.log('\n' + clrWhite('EXEMPLOS DE --remove:'));
+    console.log(helpExample('# Remover o dia todo (almoço e jantar):', ''));
+    console.log(helpExample('node alone_time.js --remove "#1"', ''));
+    console.log(helpExample('node alone_time.js --remove "30/11"', ''));
+    console.log(helpExample('# Remover só uma refeição:', ''));
+    console.log(helpExample('node alone_time.js --remove "#1 | lunch"', ''));
+    console.log(helpExample('node alone_time.js --remove "30/11 | dinner"', ''));
+    console.log(helpExample('# Vários de uma vez:', ''));
+    console.log(helpExample('node alone_time.js --remove "#1 | lunch" --remove "#2"', ''));
     console.log()
 }
 
 function findDay(weeks, dateText) {
+    const allDays = weeks.flatMap(function (week) { return week.days })
+
+    // Suporte para IDs: #1, #2, ...
+    const idMatch = /^#(\d+)$/.exec(dateText ?? '')
+    if (idMatch) {
+        const id = Number(idMatch[1])
+        const foundById = allDays.find(function (item) { return item.id === id })
+        if (!foundById) throw new Error(`O dia #${id} não existe no calendário.`)
+        return foundById
+    }
+
     const match = /^(\d{1,2})\/(\d{1,2})$/.exec(dateText ?? '')
-    if (!match) throw new Error(`Data inválida "${dateText ?? ''}". Usa dd/mm (ex: 16/11).`)
+    if (!match) throw new Error(`Data inválida "${dateText ?? ''}". Usa dd/mm (ex: 16/11) ou #N (ex: #3).`)
     const day = Number(match[1])
     const month = Number(match[2])
-    const foundDay = weeks.flatMap(function (week) { return week.days }).find(function (item) {
+    const foundDay = allDays.find(function (item) {
         return item.date.getDate() === day && item.date.getMonth() + 1 === month
     })
     if (!foundDay) throw new Error(`O dia ${dateText} não está em nenhuma semana do calendário.`)
     return foundDay
 }
 
-function applyMarkCommand(command, weeks, doneList, dateText, mealName) {
-    const day = findDay(weeks, dateText)
-    const normalizedMealName = mealName?.toLowerCase()
+function applyMarkCommand(command, weeks, doneList, rawArgsString) {
+    const allDays = weeks.flatMap(function (week) { return week.days })
 
-    if (normalizedMealName && !MEAL_KEYS.includes(normalizedMealName)) {
-        throw new Error(`Refeição inválida "${mealName}". Usa ${MEAL_KEYS.join(' ou ')}.`)
+    if (!rawArgsString || !rawArgsString.trim()) {
+        throw new Error(`Indica pelo menos um dia e a refeição (ex: "#1 lunch" ou "#1, #2").`)
     }
 
-    const requestedMealKeys = normalizedMealName ? [normalizedMealName] : MEAL_KEYS
-    const shortDate = formatShortDate(day.date)
-    const mealLabel = normalizedMealName ?? 'refeições'
+    // Separa por vírgulas para obter os blocos (ex: ["#1", "#2 lunch"])
+    const blocks = rawArgsString.split(',').map(b => b.trim()).filter(Boolean)
+    if (blocks.length === 0) {
+        throw new Error(`Formato inválido. Usa: "#1 lunch, #2"`)
+    }
+
+    const results = []
+
+    for (const block of blocks) {
+        // Divide o bloco em palavras (ex: "#1 lunch" -> ["#1", "lunch"])
+        const parts = block.split(/\s+/)
+        if (parts.length === 0 || parts.length > 2) {
+            throw new Error(`Bloco inválido "${block}". Usa "dia" ou "dia refeição".`)
+        }
+
+        const target = parts[0]
+        const mealName = parts[1] ? parts[1].toLowerCase() : null
+
+        if (mealName && !MEAL_KEYS.includes(mealName)) {
+            throw new Error(`Refeição inválida "${mealName}" em "${block}". Usa lunch ou dinner.`)
+        }
+
+        let day = null
+        const idMatch = /^#(\d+)$/.exec(target)
+
+        // Encontra o dia (por ID ou por data)
+        if (idMatch) {
+            const id = Number(idMatch[1])
+            day = allDays.find(d => d.id === id)
+            if (!day) throw new Error(`O dia #${id} não existe no calendário.`)
+        } else {
+            const match = /^(\d{1,2})\/(\d{1,2})$/.exec(target)
+            if (!match) throw new Error(`Data inválida "${target}". Usa dd/mm (ex: 16/11) ou #N (ex: #3).`)
+            const dayNum = Number(match[1])
+            const monthNum = Number(match[2])
+            day = allDays.find(d => d.date.getDate() === dayNum && d.date.getMonth() + 1 === monthNum)
+            if (!day) throw new Error(`O dia ${target} não está em nenhuma semana do calendário.`)
+        }
+
+        const shortDate = formatShortDate(day.date)
+        const dayLabel = day.id ? `#${day.id} ${shortDate}` : shortDate
+        const requestedMealKeys = mealName ? [mealName] : MEAL_KEYS
+
+        if (command === '--complete') {
+            const existingMealKeys = requestedMealKeys.filter(function (mealKey) {
+                return formatMealText(day.dayMeals?.[mealKey]) !== '-'
+            })
+            if (existingMealKeys.length === 0) {
+                throw new Error(`${dayLabel} não tem ${mealName ?? 'refeições'} no calendário.`)
+            }
+            for (const mealKey of existingMealKeys) markMealDone(doneList, day.date, mealKey)
+            results.push(`${dayLabel} (${existingMealKeys.join(' + ')})`)
+        } else {
+            for (const mealKey of requestedMealKeys) unmarkMealDone(doneList, day.date, mealKey)
+            results.push(`${dayLabel} (${requestedMealKeys.join(' + ')})`)
+        }
+    }
 
     if (command === '--complete') {
-        const existingMealKeys = requestedMealKeys.filter(function (mealKey) {
-            return formatMealText(day.dayMeals?.[mealKey]) !== '-'
-        })
-        if (existingMealKeys.length === 0) throw new Error(`${shortDate} não tem ${mealLabel} no calendário.`)
-        for (const mealKey of existingMealKeys) markMealDone(doneList, day.date, mealKey)
-        return `✔  ${shortDate} ${existingMealKeys.join(' + ')} marcado como feito.`
+        return `✔  Marcado como feito: ${results.join(', ')}`
+    } else {
+        return `↩  Desmarcado: ${results.join(', ')}`
     }
-
-    for (const mealKey of requestedMealKeys) unmarkMealDone(doneList, day.date, mealKey)
-    return `↩  ${shortDate} ${requestedMealKeys.join(' + ')} desmarcado.`
 }
 
 // ============================================================================
@@ -363,7 +454,6 @@ function centerText(text, width) {
     return ' '.repeat(leftPadding) + text + ' '.repeat(totalPadding - leftPadding)
 }
 
-// Adicionado o parâmetro `onlyWithMeals` e `showWeekHeader`
 function renderWeek(week, doneList, onlyWithMeals = false, showWeekHeader = false) {
     let days = week.days.map(function (day) {
         const cells = MEAL_COLUMNS.map(function (column) {
@@ -375,32 +465,30 @@ function renderWeek(week, doneList, onlyWithMeals = false, showWeekHeader = fals
                 isCompleted: hasMeal && isMealDone(doneList, day.date, column.key)
             }
         })
-        return { weekdayName: day.weekdayName, dateText: formatShortDate(day.date), cells }
+        // Data + ID no mesmo bloco: "#1 30/11"
+        const dateText = formatShortDate(day.date)
+        const idPrefix = day.id ? `#${day.id} ` : '   '
+        return { weekdayName: day.weekdayName, dateText, idPrefix, cells }
     })
 
-    // Se for para filtrar, só mostra os dias que têm pelo menos 1 refeição
     if (onlyWithMeals) {
         days = days.filter(day => day.cells.some(cell => cell.hasMeal))
     }
 
     if (days.length === 0) return
 
-    const dateWidth = 'dd/mm'.length + 2
+    // Largura do bloco de data = prefixo do id + "dd/mm"
+    const idPrefixWidth = Math.max(...days.map(function (day) { return day.idPrefix.length }))
+    const dateWidth = idPrefixWidth + 'dd/mm'.length + 2
     const labelWidth = Math.max(...WEEKDAY_NAMES.map(function (name) { return name.length })) + 2
     const columnWidths = MEAL_COLUMNS.map(function (column, columnIndex) {
         return Math.max(column.title.length, ...days.map(function (day) { return day.cells[columnIndex].text.length })) + 2
     })
     const tableWidth = dateWidth + labelWidth + columnWidths.reduce(function (sum, width) { return sum + width }, 0) + MEAL_COLUMNS.length
 
-    // Barra da semana (Print #2)
-    if (showWeekHeader) {
-        const weekTitle = `${formatShortDate(week.monday)} - ${formatShortDate(addDays(week.monday, 6))}`
-        console.log(clrPurple(centerText(weekTitle, tableWidth), { bg: true }))
-    } else {
-        const weekTitle = `${formatShortDate(week.monday)} - ${formatShortDate(addDays(week.monday, 6))}`
-        console.log(clrPurple(centerText(weekTitle, tableWidth), { bg: true }))
-        console.log()
-    }
+    const weekTitle = `${formatShortDate(week.monday)} - ${formatShortDate(addDays(week.monday, 6))}`
+    console.log(clrPurple(centerText(weekTitle, tableWidth), { bg: true }))
+    if (!showWeekHeader) console.log()
 
     const headerCells = MEAL_COLUMNS.map(function (column, columnIndex) {
         return clrPurple(centerText(column.title, columnWidths[columnIndex]), { bg: true })
@@ -408,7 +496,9 @@ function renderWeek(week, doneList, onlyWithMeals = false, showWeekHeader = fals
     console.log(' '.repeat(dateWidth + labelWidth + 1) + headerCells.join(' '))
 
     for (const day of days) {
-        const dateLabel = clrBlue(centerText(day.dateText, dateWidth), { bg: true })
+        // Junta o prefixo do id e a data num único bloco
+        const dateBlock = day.idPrefix + day.dateText
+        const dateLabel = clrBlue(centerText(dateBlock, dateWidth), { bg: true })
         const weekdayLabel = clrPurple(centerText(day.weekdayName, labelWidth), { bg: true })
         const cells = day.cells.map(function (cell, columnIndex) {
             const centered = centerText(cell.text, columnWidths[columnIndex])
@@ -501,6 +591,25 @@ async function checkCalendarExpired(state) {
     return { message: '🗑 Calendário resetado. As refeições e as marcações foram apagadas.' }
 }
 
+// Junta os valores de cada ocorrência de uma flag repetida (ex: --edit "a" --edit "b").
+function collectFlagValues(args, flag) {
+    const values = []
+    let currentValue = []
+
+    for (const argument of args) {
+        if (argument === flag) {
+            if (currentValue.length > 0) values.push(currentValue.join(' '))
+            currentValue = []
+        } else if (argument.startsWith('--')) {
+            continue
+        } else {
+            currentValue.push(argument)
+        }
+    }
+    if (currentValue.length > 0) values.push(currentValue.join(' '))
+    return values
+}
+
 function parseArguments() {
     const args = process.argv.slice(2)
     const parsed = {
@@ -509,6 +618,7 @@ function parseArguments() {
         mealName: null,
         createRawList: null,
         editRawList: null,
+        removeRawList: null,
         isInteractiveEdit: false
     }
 
@@ -516,22 +626,7 @@ function parseArguments() {
 
     if (args.includes('--create')) {
         parsed.command = '--create'
-        const createArgs = []
-        let currentCreate = []
-
-        for (let i = 0; i < args.length; i++) {
-            if (args[i] === '--create') {
-                if (currentCreate.length > 0) createArgs.push(currentCreate.join(' '))
-                currentCreate = []
-            } else if (args[i].startsWith('--')) {
-                continue
-            } else {
-                currentCreate.push(args[i])
-            }
-        }
-        if (currentCreate.length > 0) createArgs.push(currentCreate.join(' '))
-
-        parsed.createRawList = createArgs
+        parsed.createRawList = collectFlagValues(args, '--create')
     } else if (args.includes('--edit')) {
         parsed.command = '--edit'
 
@@ -541,26 +636,13 @@ function parseArguments() {
             return parsed
         }
 
-        const editArgs = []
-        let currentEdit = []
-
-        for (let i = 0; i < args.length; i++) {
-            if (args[i] === '--edit') {
-                if (currentEdit.length > 0) editArgs.push(currentEdit.join(' '))
-                currentEdit = []
-            } else if (args[i].startsWith('--')) {
-                continue
-            } else {
-                currentEdit.push(args[i])
-            }
-        }
-        if (currentEdit.length > 0) editArgs.push(currentEdit.join(' '))
-
-        parsed.editRawList = editArgs
+        parsed.editRawList = collectFlagValues(args, '--edit')
+    } else if (args.includes('--remove')) {
+        parsed.command = '--remove'
+        parsed.removeRawList = collectFlagValues(args, '--remove')
     } else if (args[0] === '--complete' || args[0] === '--undo') {
         parsed.command = args[0]
-        parsed.dateText = args[1] || null
-        parsed.mealName = args[2] || null
+        parsed.rawArgs = args.slice(1).join(' ')
     } else if (args[0] === '--help' || args[0] === '--reset') {
         parsed.command = args[0]
     } else {
@@ -576,6 +658,7 @@ function parseArguments() {
 // ============================================================================
 const DATE_LIKE_PATTERN = /^\d[\d/]*$/
 const DAY_DATE_PATTERN = /^\d{1,2}\/\d{1,2}(\/\d{4})?$/
+const DAY_ID_PATTERN = /^#\d+$/
 
 function parseDayText(dayText) {
     const mealParts = dayText.split(';').map(function (part) { return part.trim() })
@@ -598,6 +681,58 @@ function parseDayDate(dateText, startDate) {
     return daysAfterStart <= 60 ? dateInNextYear : dateInStartYear
 }
 
+// Dia sem refeições = dia que não existe (fica sem ID). Limpa também dias e semanas vazios no fim.
+function normalizeCalendar(state) {
+    for (const week of state.meals) {
+        week.meals = week.meals.map(function (dayMeals) {
+            const hasAnyMeal = Boolean(dayMeals) && MEAL_KEYS.some(function (mealKey) {
+                return formatMealText(dayMeals[mealKey]) !== '-'
+            })
+            return hasAnyMeal ? dayMeals : null
+        })
+        while (week.meals.length > 0 && week.meals[week.meals.length - 1] === null) week.meals.pop()
+    }
+
+    while (state.meals.length > 0 && state.meals[state.meals.length - 1].meals.length === 0) state.meals.pop()
+
+    if (state.meals.length === 0) {
+        state.startDate = null
+        state.done = []
+    }
+}
+
+// IDs (#N) tal como aparecem na tabela ANTES de o comando correr.
+// Assim, vários --edit/--remove no mesmo comando usam todos a mesma numeração.
+function buildDayIdMap(state) {
+    const dayIdToDate = new Map()
+    if (!state.startDate || state.meals.length === 0) return dayIdToDate
+
+    for (const week of buildWeeks(state.startDate, state.meals)) {
+        for (const day of week.days) {
+            if (day.id) dayIdToDate.set(day.id, day.date)
+        }
+    }
+    return dayIdToDate
+}
+
+// Aceita "#N" (ID do dia, igual ao --complete) ou dd/mm[/yyyy] e devolve a data.
+function resolveDayTarget(targetText, startDate, dayIdToDate) {
+    const idMatch = /^#(\d+)$/.exec(targetText ?? '')
+    if (!idMatch) return parseDayDate(targetText, startDate)
+
+    const dayId = Number(idMatch[1])
+    const foundDate = dayIdToDate.get(dayId)
+    if (!foundDate) throw new Error(`O dia #${dayId} não existe no calendário.`)
+    return foundDate
+}
+
+function locateDay(date, startDate) {
+    const millisecondsPerWeek = 7 * 24 * 60 * 60 * 1000
+    const weekIndex = Math.round((getMondayOfWeek(date) - getMondayOfWeek(startDate)) / millisecondsPerWeek)
+    const firstDayOffset = weekIndex === 0 ? getWeekdayIndex(startDate) : 0
+    return { weekIndex, dayIndex: getWeekdayIndex(date) - firstDayOffset }
+}
+
 function setDayMeals(weeksByName, startDate, date, dayMeals) {
     if (date < startDate) {
         throw new Error(`${formatShortDate(date)} é antes do início do calendário (${formatShortDate(startDate)}).`)
@@ -614,7 +749,8 @@ function setDayMeals(weeksByName, startDate, date, dayMeals) {
     }
 
     const week = weeksByName.get(`week${weekIndex + 1}`)
-    while (week.meals.length <= dayIndex) week.meals.push({ lunch: '', dinner: '' })
+    while (week.meals.length <= dayIndex) week.meals.push(null)
+    if (!week.meals[dayIndex]) week.meals[dayIndex] = { lunch: '', dinner: '' }
 
     for (const mealKey of MEAL_KEYS) {
         const newText = dayMeals[mealKey]
@@ -625,6 +761,7 @@ function setDayMeals(weeksByName, startDate, date, dayMeals) {
 
 function createCalendar(rawArgumentList) {
     const state = loadState()
+    const dayIdToDate = buildDayIdMap(state)
     const weeksByName = new Map(state.meals.map(function (week) { return [week.name, week] }))
 
     for (const rawArgument of rawArgumentList) {
@@ -634,12 +771,12 @@ function createCalendar(rawArgumentList) {
             throw new Error('Formato inválido. Usa: "week1 | [16/11/2026] | lunch; dinner" ou "04/12 | lunch; dinner"')
         }
 
-        if (DAY_DATE_PATTERN.test(parts[0])) {
+        if (DAY_DATE_PATTERN.test(parts[0]) || DAY_ID_PATTERN.test(parts[0])) {
             if (!state.startDate) {
                 throw new Error('Cria primeiro a week1 (com data de início) antes de alterar um dia.')
             }
             const startDate = parseDate(state.startDate)
-            const firstDate = parseDayDate(parts[0], startDate)
+            const firstDate = resolveDayTarget(parts[0], startDate, dayIdToDate)
 
             if (parts.length === 2 && (parts[1].toLowerCase() === 'remove' || parts[1] === '-')) {
                 const millisecondsPerWeek = 7 * 24 * 60 * 60 * 1000
@@ -662,7 +799,7 @@ function createCalendar(rawArgumentList) {
         const weekName = parts[0].toLowerCase()
         const weekMatch = /^week(\d+)$/.exec(weekName)
         if (!weekMatch) {
-            throw new Error(`Nome inválido "${parts[0]}". Usa week1, week2, week3, etc. ou uma data (ex: 04/12).`)
+            throw new Error(`Nome inválido "${parts[0]}". Usa week1, week2, week3, etc., uma data (ex: 04/12) ou #N.`)
         }
         const weekNumber = parseInt(weekMatch[1], 10)
 
@@ -694,8 +831,9 @@ function createCalendar(rawArgumentList) {
         }
     })
     state.meals = sortedWeeks
+    normalizeCalendar(state)
 
-    const weeks = buildWeeks(state.startDate, state.meals)
+    const weeks = state.meals.length > 0 ? buildWeeks(state.startDate, state.meals) : []
     saveState(state)
 
     console.log()
@@ -713,6 +851,7 @@ function createCalendar(rawArgumentList) {
 // ============================================================================
 function editMeal(rawArgumentList) {
     const state = loadState()
+    const dayIdToDate = buildDayIdMap(state)
 
     if (!state.startDate) {
         throw new Error('Cria primeiro a week1 (com data de início) antes de editar uma refeição.')
@@ -725,7 +864,7 @@ function editMeal(rawArgumentList) {
         const parts = rawArgument.split('|').map(function (part) { return part.trim() })
 
         if (parts.length < 3) {
-            throw new Error('Formato inválido. Usa: "dd/mm/yyyy | lunch/dinner | nome da refeição"')
+            throw new Error('Formato inválido. Usa: "30/11 | lunch | nome" ou "#1 | lunch | nome"')
         }
 
         const dateText = parts[0]
@@ -736,7 +875,7 @@ function editMeal(rawArgumentList) {
             throw new Error(`Tipo de refeição inválido "${parts[1]}". Usa ${MEAL_KEYS.join(' ou ')}.`)
         }
 
-        const date = parseDayDate(dateText, startDate)
+        const date = resolveDayTarget(dateText, startDate, dayIdToDate)
         if (date < startDate) {
             throw new Error(`${formatShortDate(date)} é antes do início do calendário (${formatShortDate(startDate)}).`)
         }
@@ -752,7 +891,8 @@ function editMeal(rawArgumentList) {
         }
 
         const week = weeksByName.get(`week${weekIndex + 1}`)
-        while (week.meals.length <= dayIndex) week.meals.push({ lunch: '', dinner: '' })
+        while (week.meals.length <= dayIndex) week.meals.push(null)
+        if (!week.meals[dayIndex]) week.meals[dayIndex] = { lunch: '', dinner: '' }
 
         if (mealText === '-') {
             week.meals[dayIndex][mealType] = ''
@@ -774,11 +914,85 @@ function editMeal(rawArgumentList) {
         }
     })
     state.meals = sortedWeeks
+    normalizeCalendar(state)
 
-    const weeks = buildWeeks(state.startDate, state.meals)
+    const weeks = state.meals.length > 0 ? buildWeeks(state.startDate, state.meals) : []
     saveState(state)
 
     console.log()
+    for (const week of weeks) {
+        renderWeek(week, state.done)
+        console.log()
+    }
+}
+
+// ============================================================================
+// REMOVER DIA OU REFEIÇÃO (--remove)
+// ============================================================================
+// "#1" ou "30/11"            -> remove o dia todo (almoço e jantar)
+// "#1 | lunch" / "30/11 | dinner" -> remove só essa refeição
+function removeMeal(rawArgumentList) {
+    const state = loadState()
+    const dayIdToDate = buildDayIdMap(state)
+
+    if (!state.startDate) {
+        throw new Error('O calendário está vazio. Usa --create para o criar primeiro.')
+    }
+
+    const startDate = parseDate(state.startDate)
+    const weeksByName = new Map(state.meals.map(function (week) { return [week.name, week] }))
+    const messages = []
+
+    for (const rawArgument of rawArgumentList) {
+        const parts = rawArgument.split('|').map(function (part) { return part.trim() })
+
+        if (parts.length > 2 || !parts[0]) {
+            throw new Error('Formato inválido. Usa: "#1" ou "30/11" (dia todo), ou "#1 | lunch" / "30/11 | dinner" (só uma refeição).')
+        }
+
+        const mealType = parts[1] ? parts[1].toLowerCase() : null
+        if (mealType && !MEAL_KEYS.includes(mealType)) {
+            throw new Error(`Tipo de refeição inválido "${parts[1]}". Usa ${MEAL_KEYS.join(' ou ')}.`)
+        }
+
+        const date = resolveDayTarget(parts[0], startDate, dayIdToDate)
+        if (date < startDate) {
+            throw new Error(`${formatShortDate(date)} é antes do início do calendário (${formatShortDate(startDate)}).`)
+        }
+
+        const { weekIndex, dayIndex } = locateDay(date, startDate)
+        const week = weeksByName.get(`week${weekIndex + 1}`)
+        const dayMeals = week?.meals[dayIndex]
+        if (!dayMeals) {
+            throw new Error(`O dia ${formatShortDate(date)} não existe no calendário.`)
+        }
+
+        if (mealType) {
+            dayMeals[mealType] = ''
+            unmarkMealDone(state.done, date, mealType)
+        } else {
+            // Dia todo: deixa de existir (sem ID) e perde as marcações de feito.
+            week.meals[dayIndex] = null
+            const dateText = formatFullDate(date)
+            state.done = state.done.filter(function (item) { return item.date !== dateText })
+        }
+
+        messages.push(mealType
+            ? `🗑 ${formatShortDate(date)} ${mealType} removido.`
+            : `🗑 ${formatShortDate(date)} removido (${MEAL_KEYS.join(' + ')}).`)
+    }
+
+    normalizeCalendar(state)
+    const weeks = state.meals.length > 0 ? buildWeeks(state.startDate, state.meals) : []
+    saveState(state)
+
+    console.log()
+    for (const message of messages) console.log(clrYellow(message))
+    console.log()
+    if (weeks.length === 0) {
+        console.log(clrDim('O calendário ficou vazio. Usa --create para criar um novo.'))
+        console.log()
+    }
     for (const week of weeks) {
         renderWeek(week, state.done)
         console.log()
@@ -813,6 +1027,7 @@ async function interactiveEdit() {
     })
 
     console.log(clrDim('  (Prime Enter sem escrever nada, ou Ctrl+D, para cancelar)'))
+    console.log(clrDim('  Escreve sem aspas, por exemplo: #1 | lunch | arroz de pato'))
     console.log()
 
     let isExiting = false
@@ -822,7 +1037,7 @@ async function interactiveEdit() {
         if (isExiting) return
         isExiting = true
 
-        console.log() 
+        console.log()
         console.log(clrDim('Edição cancelada.'))
         console.log()
         for (const week of weeks) {
@@ -834,14 +1049,13 @@ async function interactiveEdit() {
     }
 
     rl.on('SIGINT', () => {
-        console.log('') 
+        console.log('')
         cancelAndExit()
     })
 
     rl.on('close', () => {
-        // Só cancela se o utilizador não tiver submetido uma resposta
         if (!isExiting && !answerReceived) {
-            console.log('') 
+            console.log('')
             cancelAndExit()
         }
     })
@@ -850,19 +1064,17 @@ async function interactiveEdit() {
 
     try {
         const answer = await askQuestion(clrYellow('editar aqui: '))
-        
-        // Se o utilizador pressionou Enter sem escrever nada
+
         if (!answer || !answer.trim()) {
-            console.log('\n') 
+            console.log('\n')
             cancelAndExit()
         }
 
-        // Se chegou aqui, o utilizador escreveu algo e deu Enter
         answerReceived = true
         rl.close()
 
-        const rawArg = answer.trim()
-        
+        const rawArg = answer.trim().replace(/^(['"])(.*)\1$/, '$2').trim()
+
         let finalArg = rawArg
         if (/^\d{1,2}\/\d{1,2}\s*\|/.test(rawArg)) {
             const startDate = parseDate(state.startDate)
@@ -875,19 +1087,20 @@ async function interactiveEdit() {
             }
         }
 
-        // Chama a função de edição normal
         editMeal([finalArg])
 
     } catch (error) {
-        // Se o readline fechar abruptamente (ex: Ctrl+D)
         if (!isExiting && !answerReceived) {
-            console.log('') 
+            console.log('')
             cancelAndExit()
         }
         throw error
     }
 }
 
+// ============================================================================
+// MAIN
+// ============================================================================
 // ============================================================================
 // MAIN
 // ============================================================================
@@ -913,12 +1126,18 @@ async function main() {
         return editMeal(args.editRawList)
     }
 
+    if (args.command === '--remove') {
+        if (!args.removeRawList || args.removeRawList.length === 0) {
+            throw new Error('Falta o argumento. Usa: node alone_time.js --remove "#1 | lunch"')
+        }
+        return removeMeal(args.removeRawList)
+    }
+
     if (args.command === '--unknown') {
         throw new Error(`Argumento desconhecido "${args.dateText}". Usa --help para ver as opções.`)
     }
 
     const state = loadState()
-    const completedMeals = state.done
 
     if (state.meals.length === 0 && args.command !== '--reset') {
         console.log()
@@ -927,9 +1146,20 @@ async function main() {
         return
     }
 
-    const weeks = buildWeeks(state.startDate, state.meals)
+    // --- CORREÇÃO AQUI ---
+    // Se for --reset, limpamos o estado ANTES de extrair as semanas e a lista de done
     let message = null
+    if (args.command === '--reset') {
+        state.done = []
+        saveState(state)
+        message = '🗑 Todas as refeições marcadas foram apagadas.'
+    }
 
+    // Agora as semanas e o completedMeals já refletem o reset (se aplicável)
+    const weeks = buildWeeks(state.startDate, state.meals)
+    const completedMeals = state.done
+
+    // (O checkCalendarExpired fica aqui no meio, mas podes movê-lo para cima se preferires)
     const expiredResult = await checkCalendarExpired(state)
     if (expiredResult) {
         console.log(clrGreen(expiredResult.message))
@@ -937,12 +1167,8 @@ async function main() {
         return
     }
 
-    if (args.command === '--reset') {
-        state.done = []
-        saveState(state)
-        message = '🗑 Todas as refeições marcadas foram apagadas.'
-    } else if (args.command === '--complete' || args.command === '--undo') {
-        message = applyMarkCommand(args.command, weeks, completedMeals, args.dateText, args.mealName)
+    if (args.command === '--complete' || args.command === '--undo') {
+        message = applyMarkCommand(args.command, weeks, completedMeals, args.rawArgs)
         saveState(state)
     }
 

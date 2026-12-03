@@ -16,14 +16,25 @@
                     {
                         "lunch": "doradinhos, batatas",
                         "dinner": "sopa"
-                    },
-                    {
-                        "lunch": "tosta mista",
-                        "dinner": "sopa"
                     }
                 ]
             }
         ]
     },
-    "done": []
+    "done": [
+        {
+            "date": "30/11/2026",
+            "meals": {
+                "lunch": true,
+                "dinner": true
+            }
+        },
+        {
+            "date": "01/12/2026",
+            "meals": {
+                "lunch": true,
+                "dinner": true
+            }
+        }
+    ]
 }

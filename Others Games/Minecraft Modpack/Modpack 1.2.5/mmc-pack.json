@@ -1,6 +1,11 @@
 {
     "components": [
         {
+            "cachedConflicts": [
+                {
+                    "uid": "org.lwjgl3"
+                }
+            ],
             "cachedName": "LWJGL 2",
             "cachedVersion": "2.9.4-nightly-20150209",
             "dependencyOnly": true,
