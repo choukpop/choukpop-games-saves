@@ -21,7 +21,7 @@ set "FOLDER1=%DESKTOP%\save game"
 set "FOLDER2=%DESKTOP%\config game"
 set "FOLDER3=%DESKTOP%\removed game"
 set "FOLDER4=%DESKTOP%\config.json"
-set "BACKUP=%DESKTOP%\backup"
+set "BACKUP=%DESKTOP%\backup_test"
 
 echo [DELETING...]
 

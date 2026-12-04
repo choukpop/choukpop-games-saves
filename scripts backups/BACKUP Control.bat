@@ -8,7 +8,7 @@ title BACKUP SCRIPT
 :: ============================================================
 set "GAME_SAVE_PATH=E:\Programas\Steam\userdata\295657477\870780"
 set "GITHUB_BASE_PATH=D:\Bibliotecas\Others\GitHub\choukpop-games-saves"
-set "GITHUB_BACKUP_FOLDER=%GITHUB_BASE_PATH%\Single Player Games\Survival\Palworld"
+set "GITHUB_BACKUP_FOLDER=%GITHUB_BASE_PATH%\Single Player Games\Story\Control"
 
 :: ============================================================
 :: Items: type|path (type: folder or file)

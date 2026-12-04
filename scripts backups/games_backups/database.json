@@ -1,0 +1,148 @@
+{
+    "games": [
+        {
+            "id": 0,
+            "name": "TEST ENVIRONMENT",
+            "saveBase": "%USERPROFILE%/Desktop",
+            "folderName": "Backup Test",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "save game" },
+                { "type": "folder", "path": "config game" },
+                { "type": "folder", "path": "removed game" },
+                { "type": "file", "path": "config.json" }
+            ]
+        },
+        {
+            "id": 1,
+            "name": "Control",
+            "saveBase": "E:/Programas",
+            "folderName": "Single Player Games/Story/Control",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "Steam/userdata/295657477/870780/remote" }
+            ]
+        },
+        {
+            "id": 2,
+            "name": "GTA 5 Enhanced",
+            "saveBase": "C:/Users/ChouKpop/Documents",
+            "folderName": "Single Player Games/Story/GTA 5",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
+            ]
+        },
+        {
+            "id": 3,
+            "name": "Hogwarts Legacy",
+            "saveBase": "C:/Users/ChouKpop/AppData/Local",
+            "folderName": "Single Player Games/Story/Hogwarts Legacy",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
+                { "type": "folder", "path": "Hogwarts Legacy/Saved/SaveGames" }
+            ]
+        },
+        {
+            "id": 4,
+            "name": "Palworld",
+            "saveBase": "C:/Users/ChouKpop/AppData/Local",
+            "folderName": "Single Player Games/Survival/Palworld",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "Pal/Saved/SaveGames" },
+                { "type": "folder", "path": "Pal/Saved/Config/Windows" },
+                { "type": "folder", "path": "Pal/Saved/Mods" }
+            ]
+        },
+        {
+            "id": 5,
+            "name": "Palworld Mods",
+            "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
+            "folderName": "Palworld",
+            "isMod": true,
+            "items": [
+                { "type": "folder", "path": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODS" },
+                { "type": "folder", "path": "Pal/Content/Paks/~mods", "subFolder": "MODS" },
+                { "type": "folder", "path": "Pal/Content/Paks/LogicMods", "subFolder": "MODS" },
+                { 
+                    "type": "folder", 
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local", 
+                    "path": "BaseRenamingUtility",
+                    "subFolder": "CONFIGS"
+                },
+                { 
+                    "type": "file", 
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local", 
+                    "path": "Pal/Saved/PalInsightSettings.lua",
+                    "subFolder": "CONFIGS"
+                }
+            ]
+        },
+        {
+            "id": 6,
+            "name": "Pragmata",
+            "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+            "folderName": "Single Player Games/Story/Pragmata",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "GSE Saves/3960267276/remote/win64_save" }
+            ]
+        },
+        {
+            "id": 7,
+            "name": "Stellar Blade",
+            "saveBase": "C:/Users/ChouKpop/AppData/Local",
+            "folderName": "Single Player Games/Story/Stellar Blade",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "SB/Saved/SaveGames/76561198255923205" },
+                { "type": "folder", "path": "SB/Saved/Config/WindowsNoEditor" }
+            ]
+        },
+        {
+            "id": 8,
+            "name": "Supermarket Simulator",
+            "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
+            "folderName": "Single Player Games/Simulation/Supermarket Simulator",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "Nokta Games/Supermarket Simulator" }
+            ]
+        },
+        {
+            "id": 9,
+            "name": "Valheim",
+            "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
+            "folderName": "Single Player Games/Survival/Valheim",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "path": "IronGate/Valheim/characters_local" },
+                { "type": "folder", "path": "IronGate/Valheim/worlds_local" },
+                {
+                    "type": "folder",
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming/r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx",
+                    "targetPath": "config",
+                    "isMod": true,
+                    "subFolder": "CONFIGS"
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "name": "Wallpaper Engine",
+            "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine",
+            "folderName": "Wallpaper Engine",
+            "isMod": false,
+            "items": [
+                {
+                    "type": "folder",
+                    "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine/projects",
+                    "path": "myprojects"
+                },
+                { "type": "file", "path": "config.json" }
+            ]
+        }
+    ]
+}

@@ -22,10 +22,10 @@ set "game_save[4]=folder|C:\Users\ChouKpop\Desktop\removed game"
 :: ============================================================
 :: Backup destinations (must match the same index)
 :: ============================================================
-set "github_copy_save[1]=%BACKUP_TEST%\backup"
-set "github_copy_save[2]=%BACKUP_TEST%\backup"
-set "github_copy_save[3]=%BACKUP_TEST%\backup"
-set "github_copy_save[4]=%BACKUP_TEST%\backup"
+set "github_copy_save[1]=%BACKUP_TEST%"
+set "github_copy_save[2]=%BACKUP_TEST%"
+set "github_copy_save[3]=%BACKUP_TEST%"
+set "github_copy_save[4]=%BACKUP_TEST%"
 
 :: ============================================================
 :: Subfolder mode: true = save inside subfolder with original name
