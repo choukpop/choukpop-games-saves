@@ -1,4 +1,0 @@
-$overclockCoreSlot
-$overclockSpeedCore
-$overclockEfficiencyCore
-$overclockProductivityCore

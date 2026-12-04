@@ -131,6 +131,18 @@
         },
         {
             "id": 10,
+            "name": "Abiotic Factor",
+            "saveBase": "C:/Users/ChouKpop/AppData/Local",
+            "folderName": "Single Player Games/Survival/Abiotic Factor",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "targetPath": "AbioticFactor/Saved/SaveGames/76561198255923205" },
+                { "type": "folder", "targetPath": "AbioticFactor/Saved/Config/WindowsEditor" },
+                { "type": "folder", "targetPath": "AbioticFactor/Saved/Config/Windows" }
+            ]
+        },
+        {
+            "id": 99,
             "name": "Wallpaper Engine",
             "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine",
             "folderName": "Wallpaper Engine",
