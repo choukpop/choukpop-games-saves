@@ -10,9 +10,9 @@ set "GAME_SAVE_PATH=C:\Users\ChouKpop\AppData\Local\Hogwarts Legacy"
 set "GITHUB_BASE_PATH=D:\Bibliotecas\Others\GitHub\choukpop-games-saves"
 set "GITHUB_BACKUP_FOLDER=%GITHUB_BASE_PATH%\Single Player Games\Story\Hogwarts Legacy"
 
-:: ============================================================ C:\Users\ChouKpop\AppData\Local\Hogwarts Legacy\Saved\Config\WindowsNoEditor
+:: ============================================================
 :: Items: type|path (type: folder or file)
-:: ============================================================ C:\Users\ChouKpop\AppData\Local\Hogwarts Legacy\Saved\SaveGames
+:: ============================================================
 set "game_save[1]=folder|C:\Users\ChouKpop\AppData\Local\Hogwarts Legacy\Saved\Config\WindowsNoEditor"
 set "game_save[2]=folder|C:\Users\ChouKpop\AppData\Local\Hogwarts Legacy\Saved\SaveGames"
 
