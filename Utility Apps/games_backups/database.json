@@ -7,10 +7,10 @@
             "folderName": "Backup Test",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "save game" },
-                { "type": "folder", "path": "config game" },
-                { "type": "folder", "path": "removed game" },
-                { "type": "file", "path": "config.json" }
+                { "type": "folder", "targetPath": "save game" },
+                { "type": "folder", "targetPath": "config game" },
+                { "type": "folder", "targetPath": "removed game" },
+                { "type": "file", "targetPath": "config.json" }
             ]
         },
         {
@@ -20,7 +20,7 @@
             "folderName": "Single Player Games/Story/Control",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "Steam/userdata/295657477/870780/remote" }
+                { "type": "folder", "targetPath": "Steam/userdata/295657477/870780/remote" }
             ]
         },
         {
@@ -30,7 +30,7 @@
             "folderName": "Single Player Games/Story/GTA 5",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
+                { "type": "folder", "targetPath": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
             ]
         },
         {
@@ -40,8 +40,8 @@
             "folderName": "Single Player Games/Story/Hogwarts Legacy",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
-                { "type": "folder", "path": "Hogwarts Legacy/Saved/SaveGames" }
+                { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
+                { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/SaveGames" }
             ]
         },
         {
@@ -51,9 +51,9 @@
             "folderName": "Single Player Games/Survival/Palworld",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "Pal/Saved/SaveGames" },
-                { "type": "folder", "path": "Pal/Saved/Config/Windows" },
-                { "type": "folder", "path": "Pal/Saved/Mods" }
+                { "type": "folder", "targetPath": "Pal/Saved/SaveGames" },
+                { "type": "folder", "targetPath": "Pal/Saved/Config/Windows" },
+                { "type": "folder", "targetPath": "Pal/Saved/Mods" }
             ]
         },
         {
@@ -63,19 +63,19 @@
             "folderName": "Palworld",
             "isMod": true,
             "items": [
-                { "type": "folder", "path": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODS" },
-                { "type": "folder", "path": "Pal/Content/Paks/~mods", "subFolder": "MODS" },
-                { "type": "folder", "path": "Pal/Content/Paks/LogicMods", "subFolder": "MODS" },
+                { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODS" },
+                { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODS" },
+                { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODS" },
                 { 
                     "type": "folder", 
                     "saveBase": "C:/Users/ChouKpop/AppData/Local", 
-                    "path": "BaseRenamingUtility",
+                    "targetPath": "BaseRenamingUtility",
                     "subFolder": "CONFIGS"
                 },
                 { 
                     "type": "file", 
                     "saveBase": "C:/Users/ChouKpop/AppData/Local", 
-                    "path": "Pal/Saved/PalInsightSettings.lua",
+                    "targetPath": "Pal/Saved/PalInsightSettings.lua",
                     "subFolder": "CONFIGS"
                 }
             ]
@@ -87,7 +87,7 @@
             "folderName": "Single Player Games/Story/Pragmata",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "GSE Saves/3960267276/remote/win64_save" }
+                { "type": "folder", "targetPath": "GSE Saves/3960267276/remote/win64_save" }
             ]
         },
         {
@@ -97,8 +97,8 @@
             "folderName": "Single Player Games/Story/Stellar Blade",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "SB/Saved/SaveGames/76561198255923205" },
-                { "type": "folder", "path": "SB/Saved/Config/WindowsNoEditor" }
+                { "type": "folder", "targetPath": "SB/Saved/SaveGames/76561198255923205" },
+                { "type": "folder", "targetPath": "SB/Saved/Config/WindowsNoEditor" }
             ]
         },
         {
@@ -108,7 +108,7 @@
             "folderName": "Single Player Games/Simulation/Supermarket Simulator",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "Nokta Games/Supermarket Simulator" }
+                { "type": "folder", "targetPath": "Nokta Games/Supermarket Simulator" }
             ]
         },
         {
@@ -118,8 +118,8 @@
             "folderName": "Single Player Games/Survival/Valheim",
             "isMod": false,
             "items": [
-                { "type": "folder", "path": "IronGate/Valheim/characters_local" },
-                { "type": "folder", "path": "IronGate/Valheim/worlds_local" },
+                { "type": "folder", "targetPath": "IronGate/Valheim/characters_local" },
+                { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local" },
                 {
                     "type": "folder",
                     "saveBase": "C:/Users/ChouKpop/AppData/Roaming/r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx",
@@ -139,9 +139,9 @@
                 {
                     "type": "folder",
                     "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine/projects",
-                    "path": "myprojects"
+                    "targetPath": "myprojects"
                 },
-                { "type": "file", "path": "config.json" }
+                { "type": "file", "targetPath": "config.json" }
             ]
         }
     ]
