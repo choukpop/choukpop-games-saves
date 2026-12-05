@@ -14,7 +14,6 @@
             ]
         },
         {
-            "id": 1,
             "name": "Control",
             "saveBase": "E:/Programas",
             "folderName": "Single Player Games/Story/Control",
@@ -24,7 +23,6 @@
             ]
         },
         {
-            "id": 2,
             "name": "GTA 5 Enhanced",
             "saveBase": "C:/Users/ChouKpop/Documents",
             "folderName": "Single Player Games/Story/GTA 5",
@@ -34,7 +32,6 @@
             ]
         },
         {
-            "id": 3,
             "name": "Hogwarts Legacy",
             "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Story/Hogwarts Legacy",
@@ -45,8 +42,7 @@
             ]
         },
         {
-            "id": 4,
-            "name": "Palworld",
+            "name": "Palworld (Save)",
             "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Survival/Palworld",
             "isMod": false,
@@ -57,31 +53,6 @@
             ]
         },
         {
-            "id": 5,
-            "name": "Palworld Mods",
-            "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
-            "folderName": "Palworld",
-            "isMod": true,
-            "items": [
-                { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODS" },
-                { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODS" },
-                { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODS" },
-                { 
-                    "type": "folder", 
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local", 
-                    "targetPath": "BaseRenamingUtility",
-                    "subFolder": "CONFIGS"
-                },
-                { 
-                    "type": "file", 
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local", 
-                    "targetPath": "Pal/Saved/PalInsightSettings.lua",
-                    "subFolder": "CONFIGS"
-                }
-            ]
-        },
-        {
-            "id": 6,
             "name": "Pragmata",
             "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
             "folderName": "Single Player Games/Story/Pragmata",
@@ -91,8 +62,7 @@
             ]
         },
         {
-            "id": 7,
-            "name": "Stellar Blade",
+            "name": "Stellar Blade (Save)",
             "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Story/Stellar Blade",
             "isMod": false,
@@ -102,7 +72,6 @@
             ]
         },
         {
-            "id": 8,
             "name": "Supermarket Simulator",
             "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
             "folderName": "Single Player Games/Simulation/Supermarket Simulator",
@@ -112,25 +81,16 @@
             ]
         },
         {
-            "id": 9,
-            "name": "Valheim",
+            "name": "Valheim (Save)",
             "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
             "folderName": "Single Player Games/Survival/Valheim",
             "isMod": false,
             "items": [
                 { "type": "folder", "targetPath": "IronGate/Valheim/characters_local" },
-                { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local" },
-                {
-                    "type": "folder",
-                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming/r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx",
-                    "targetPath": "config",
-                    "isMod": true,
-                    "subFolder": "CONFIGS"
-                }
+                { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local" }
             ]
         },
         {
-            "id": 10,
             "name": "Abiotic Factor",
             "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Survival/Abiotic Factor",
@@ -154,6 +114,53 @@
                     "targetPath": "myprojects"
                 },
                 { "type": "file", "targetPath": "config.json" }
+            ]
+        }
+    ],
+
+    "mods_configs": [
+        {
+            "name": "Palworld (Mods / Config)",
+            "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
+            "folderName": "Palworld",
+            "isMod": true,
+            "items": [
+                { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
+                {
+                    "type": "folder",
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "targetPath": "BaseRenamingUtility",
+                    "subFolder": "MODDED/CONFIGS"
+                },
+                {
+                    "type": "file",
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "targetPath": "Pal/Saved/PalInsightSettings.lua",
+                    "subFolder": "MODDED/CONFIGS"
+                }
+            ]
+        },
+        {
+            "name": "Valheim (Config)",
+            "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+            "folderName": "Valheim",
+            "isMod": true,
+            "items": [
+                { "type": "folder", "targetPath": "r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx/config", "subFolder": "MODDED/CONFIGS" }
+            ]
+        },
+        {
+            "name": "Stellar Blade (Mods / Config)",
+            "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+            "folderName": "Stellar Blade",
+            "isMod": true,
+            "items": [
+                { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" }
             ]
         }
     ]
