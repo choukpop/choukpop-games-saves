@@ -353,7 +353,7 @@ async function checkGameFolder(game) {
         // CHANGE COLORS
         console.log(redText('    The script will now close.'))
         // CHANGE COLORS
-        await askText(dimText('Press enter to exit...'))
+        await askText(dimText('\nPress enter to exit...'))
         console.log('')
         return false
     }

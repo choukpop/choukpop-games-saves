@@ -152,7 +152,7 @@
             ]
         },
         {
-            "name": "Stellar Blade (Mods / Config)",
+            "name": "Stellar Blade (Mods)",
             "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
             "folderName": "Stellar Blade",
             "isMod": true,
@@ -161,6 +161,36 @@
                 { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/MODS" },
                 { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
                 { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" }
+            ]
+        },
+        {
+            "name": "GTA 5 Enhanced (Mods / Config)",
+            "saveBase": "E:/Programas/Steam/steamapps/common/Grand Theft Auto V Enhanced",
+            "folderName": "GTA 5",
+            "isMod": true,
+            "items": [
+                { "type": "file", "targetPath": "args.txt", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "dinput8.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "HeapAdjuster.asi", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "HeapAdjuster.ini", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "MinHook.x64.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "PackfileLimitAdjusterEnhanced.asi", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "PackfileLimitAdjusterEnhanced.ini", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "RageOpenV.asi", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "ScriptHookV.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "ScriptHookVDotNet.asi", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "ScriptHookVDotNet.ini", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "ScriptHookVDotNet2.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "ScriptHookVDotNet3.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "TrainerV.asi", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "trainerv.ini", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
+                {
+                    "type": "file",
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming/",
+                    "targetPath": "TrainerV/Enhanced/trainerV.ini",
+                    "subFolder": "MODDED/CONFIGS"
+                }
             ]
         }
     ]
