@@ -152,15 +152,25 @@
             ]
         },
         {
-            "name": "Stellar Blade (Mods)",
+            "name": "Stellar Blade (Mods) OLD CNS",
             "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
             "folderName": "Stellar Blade",
             "isMod": true,
             "items": [
-                { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" }
+                { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/OLD MODS" },
+                { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/OLD MODS" },
+                { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/OLD MODS" },
+                { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/CNS MODS FILES" }
+            ]
+        },
+        {
+            "name": "Stellar Blade (Mods) NEW CNS",
+            "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+            "folderName": "Stellar Blade",
+            "isMod": true,
+            "items": [
+                { "type": "file", "targetPath": "SB/Binaries/Win64/version.dll", "subFolder": "MODDED/NEW MODS" },
+                { "type": "folder", "targetPath": "SB/DNA", "subFolder": "MODDED/NEW MODS" }
             ]
         },
         {

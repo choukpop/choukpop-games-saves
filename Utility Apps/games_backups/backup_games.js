@@ -1,4 +1,3 @@
-
 /**
  * ============================================================================
  * 📖 GUIA DE USO DO DATABASE.JSON
@@ -121,6 +120,7 @@
 'use strict'
 const fs = require('fs')
 const path = require('path')
+const crypto = require('crypto')
 const util = require('util')
 const readline = require('readline')
 const { exec } = require('child_process')
@@ -132,6 +132,10 @@ const CONFIG = {
     TEST_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups`,
     TEST_MODS_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups/mods_configs`
 }
+
+// Sync (ADD mode) settings
+const HASH_CHUNK_SIZE = 4 * 1024 * 1024 // 4 MB per read, so big .ucas/.pak files never fill the RAM
+const MTIME_TOLERANCE_MS = 2000 // some filesystems (FAT/exFAT) only store mtime with 2s precision
 
 const c = (hex, text) => process.stdout.isTTY ? util.styleText(hex, text) : text
 
@@ -416,16 +420,24 @@ async function askDeletePlan(itemsWithStatus, doCopy) {
 
         if (item.exists) {
             // CHANGE COLORS
-            const shouldDelete = await askYesNoKey(yellowText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.itemName}`) + '\n' + dimText('Delete?'), 'y')
+            const shouldDelete = await askYesNoKey(yellowText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.itemName}`) + '\n' + dimText('Delete?'), 'n')
             if (shouldDelete) {
                 toDelete.push(item)
                 item.action = 'DELETE'
                 // CHANGE COLORS
                 console.log(redText('    [TO DELETE]'))
             } else {
-                item.action = 'KEEP'
                 // CHANGE COLORS
-                console.log(greenText('    [KEPT]'))
+                const shouldAdd = await askYesNoKey(dimText('Add missing/changed files only?'), 'n')
+                if (shouldAdd) {
+                    item.action = 'ADD'
+                    // CHANGE COLORS
+                    console.log(yellowText('    [TO ADD MISSING/CHANGED]'))
+                } else {
+                    item.action = 'KEEP'
+                    // CHANGE COLORS
+                    console.log(greenText('    [KEPT]'))
+                }
             }
         } else {
             item.action = 'CREATE'
@@ -460,51 +472,150 @@ function countFiles(dir) {
     return count;
 }
 
+function createProgressPrinter(totalFiles) {
+    let lastPercent = -1
+
+    return (processedFiles, force = false, note = '') => {
+        if (totalFiles === 0) return
+        const percent = Math.floor((processedFiles / totalFiles) * 100)
+        if (percent === lastPercent && !force) return
+        lastPercent = percent
+
+        const shortNote = note ? ` - ${note.slice(0, 40)}` : ''
+        readline.clearLine(process.stdout, 0)
+        readline.cursorTo(process.stdout, 0)
+        // CHANGE COLORS
+        process.stdout.write(dimText(`    Progress: [${processedFiles}/${totalFiles}] ${percent}%${shortNote}`))
+    }
+}
+
+function clearProgressLine() {
+    readline.clearLine(process.stdout, 0)
+    readline.cursorTo(process.stdout, 0)
+    process.stdout.write('\r\x1b[K')
+}
+
 function copyWithProgress(source, dest) {
-    let totalFiles = 0;
-    let copiedFiles = 0;
-    let lastPercent = -1;
+    const totalFiles = fs.statSync(source).isDirectory() ? countFiles(source) : 1
+    const printProgress = createProgressPrinter(totalFiles)
+    let copiedFiles = 0
 
-    if (fs.statSync(source).isDirectory()) {
-        totalFiles = countFiles(source);
-    } else {
-        totalFiles = 1;
-    }
-
-    const updateProgress = (force = false) => {
-        if (totalFiles === 0) return;
-        const percent = Math.floor((copiedFiles / totalFiles) * 100);
-
-        if (percent !== lastPercent || force) {
-            lastPercent = percent;
-            readline.clearLine(process.stdout, 0);
-            readline.cursorTo(process.stdout, 0);
-            // CHANGE COLORS
-            process.stdout.write(dimText(`    Progress: [${copiedFiles}/${totalFiles}] ${percent}%`));
-        }
-    }
-
-    const copyRecursive = (src, dst) => {
-        const stat = fs.statSync(src);
-        if (stat.isDirectory()) {
-            if (!fs.existsSync(dst)) fs.mkdirSync(dst, { recursive: true });
-            const files = fs.readdirSync(src);
-            for (const file of files) {
-                copyRecursive(path.join(src, file), path.join(dst, file));
+    const copyRecursive = (sourcePath, destPath) => {
+        const sourceStat = fs.statSync(sourcePath)
+        if (sourceStat.isDirectory()) {
+            if (!fs.existsSync(destPath)) fs.mkdirSync(destPath, { recursive: true })
+            for (const entryName of fs.readdirSync(sourcePath)) {
+                copyRecursive(path.join(sourcePath, entryName), path.join(destPath, entryName))
             }
         } else {
-            fs.copyFileSync(src, dst);
-            copiedFiles++;
-            updateProgress();
+            fs.copyFileSync(sourcePath, destPath)
+            // Keep the original mtime, so the next ADD run can trust it
+            fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+            copiedFiles++
+            printProgress(copiedFiles)
         }
-    };
+    }
 
-    updateProgress(true);
-    copyRecursive(source, dest);
+    printProgress(0, true)
+    copyRecursive(source, dest)
+    clearProgressLine()
+}
 
-    readline.clearLine(process.stdout, 0);
-    readline.cursorTo(process.stdout, 0);
-    process.stdout.write('\r\x1b[K');
+// SHA-256 by chunks (sync), never loads the whole file into memory
+function hashFile(filePath) {
+    const hash = crypto.createHash('sha256')
+    const chunkBuffer = Buffer.allocUnsafe(HASH_CHUNK_SIZE)
+    const fileDescriptor = fs.openSync(filePath, 'r')
+
+    try {
+        let bytesRead
+        while ((bytesRead = fs.readSync(fileDescriptor, chunkBuffer, 0, chunkBuffer.length, null)) > 0) {
+            hash.update(chunkBuffer.subarray(0, bytesRead))
+        }
+    } finally {
+        fs.closeSync(fileDescriptor)
+    }
+
+    return hash.digest('hex')
+}
+
+// Layers: 1) missing  2) size  3) mtime  4) hash (only if size is equal but mtime differs)
+function compareFileWithBackup(sourcePath, destPath, sourceStat, onHashStart) {
+    if (!fs.existsSync(destPath)) {
+        return { needsCopy: true, isNew: true, verifiedByHash: false }
+    }
+
+    const destStat = fs.statSync(destPath)
+
+    if (destStat.size !== sourceStat.size) {
+        return { needsCopy: true, isNew: false, verifiedByHash: false }
+    }
+
+    if (Math.abs(destStat.mtimeMs - sourceStat.mtimeMs) <= MTIME_TOLERANCE_MS) {
+        return { needsCopy: false, isNew: false, verifiedByHash: false }
+    }
+
+    if (onHashStart) onHashStart()
+    const isSameContent = hashFile(sourcePath) === hashFile(destPath)
+    return { needsCopy: !isSameContent, isNew: false, verifiedByHash: isSameContent }
+}
+
+// Copies only what is new or changed. Never deletes anything from the backup.
+function syncWithProgress(source, dest) {
+    const totalFiles = fs.statSync(source).isDirectory() ? countFiles(source) : 1
+    const printProgress = createProgressPrinter(totalFiles)
+    const report = { newFiles: 0, changedFiles: 0, unchangedFiles: 0, verifiedByHash: 0, onlyInBackup: 0 }
+    let processedFiles = 0
+
+    const syncRecursive = (sourcePath, destPath) => {
+        const sourceStat = fs.statSync(sourcePath)
+
+        if (sourceStat.isDirectory()) {
+            fs.mkdirSync(destPath, { recursive: true })
+            const sourceEntries = fs.readdirSync(sourcePath)
+
+            for (const entryName of sourceEntries) {
+                syncRecursive(path.join(sourcePath, entryName), path.join(destPath, entryName))
+            }
+
+            const sourceEntrySet = new Set(sourceEntries)
+            for (const backupEntryName of fs.readdirSync(destPath)) {
+                if (!sourceEntrySet.has(backupEntryName)) report.onlyInBackup++
+            }
+            return
+        }
+
+        const comparison = compareFileWithBackup(
+            sourcePath,
+            destPath,
+            sourceStat,
+            () => printProgress(processedFiles, true, `hashing ${path.basename(sourcePath)}`)
+        )
+
+        if (comparison.needsCopy) {
+            fs.mkdirSync(path.dirname(destPath), { recursive: true })
+            fs.copyFileSync(sourcePath, destPath)
+            fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+            if (comparison.isNew) report.newFiles++
+            else report.changedFiles++
+        } else {
+            report.unchangedFiles++
+            if (comparison.verifiedByHash) {
+                // Same content, only the date differed: align it so the hash is not needed next time
+                fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+                report.verifiedByHash++
+            }
+        }
+
+        processedFiles++
+        printProgress(processedFiles)
+    }
+
+    printProgress(0, true)
+    syncRecursive(source, dest)
+    clearProgressLine()
+
+    return report
 }
 
 async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
@@ -530,6 +641,8 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
             else if (action === 'CREATE') color = cyanText
             // CHANGE COLORS
             else if (action === 'KEEP') color = greenText
+            // CHANGE COLORS
+            else if (action === 'ADD') color = yellowText
             console.log(color(`- [${index + 1}] ${item.type} ${item.itemName} - ${action}`))
         })
     }
@@ -581,9 +694,22 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
             console.log(cyanText(`    To:   ${item.destPath}`))
 
             try {
-                copyWithProgress(item.sourcePath, item.destPath);
-                // CHANGE COLORS
-                console.log(greenText('    [OK] Copied\n'))
+                if (item.action === 'ADD') {
+                    const report = syncWithProgress(item.sourcePath, item.destPath)
+                    // CHANGE COLORS
+                    console.log(greenText('    [OK] Synced'))
+                    // CHANGE COLORS
+                    console.log(dimText(`    New: ${report.newFiles} | Changed: ${report.changedFiles} | Unchanged: ${report.unchangedFiles} (${report.verifiedByHash} verified by hash)`))
+                    if (report.onlyInBackup > 0) {
+                        // CHANGE COLORS
+                        console.log(dimText(`    Only in backup (not touched): ${report.onlyInBackup}`))
+                    }
+                    console.log('')
+                } else {
+                    copyWithProgress(item.sourcePath, item.destPath)
+                    // CHANGE COLORS
+                    console.log(greenText('    [OK] Copied\n'))
+                }
             } catch (err) {
                 // CHANGE COLORS
                 console.log(redText(`    [FAILED] ${err.message}\n`))
