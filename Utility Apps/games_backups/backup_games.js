@@ -7,6 +7,8 @@
  * Sempre que quiseres adicionar um jogo novo ou alterar um caminho, 
  * só precisas de editar o JSON. O código JavaScript não precisa de ser alterado!
  * 
+ * Estrutura: JOGO  →  "sources" (pastas de origem)  →  "items" (pastas/ficheiros)
+ * 
  * ----------------------------------------------------------------------------
  * 🔍 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO JOGO)
  * ----------------------------------------------------------------------------
@@ -20,10 +22,6 @@
  * "name": 
  *   O nome que vai aparecer no menu do terminal.
  * 
- * "saveBase": 
- *   A pasta principal onde o jogo guarda os dados no teu PC.
- *   *Dica:* Podes usar `%USERPROFILE%` e o script substitui automaticamente.
- * 
  * "folderName": 
  *   A pasta base do jogo dentro do repositório de backups (Modo Normal).
  *   Ex: "Single Player Games/Story/Hogwarts Legacy".
@@ -32,8 +30,23 @@
  *   (Opcional) Se for `true`, o jogo inteiro é tratado como um Mod. 
  *   Ele vai para a pasta de Mods (MODS_BASE_PATH) em vez do GitHub.
  * 
+ * "sources": 
+ *   Uma lista (array) com as pastas de ORIGEM do jogo. Cada elemento da lista
+ *   tem o seu próprio "saveBase" e a sua própria lista de "items".
+ *   Podes ter 1, 2 ou 10 sources, conforme o jogo precisar. A ordem da lista
+ *   é a ordem em que aparecem no terminal.
+ * 
+ * ----------------------------------------------------------------------------
+ * 📍 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO SOURCE)
+ * ----------------------------------------------------------------------------
+ * 
+ * "saveBase": 
+ *   A pasta de origem onde estes items estão no teu PC.
+ *   *Dica:* Podes usar `%USERPROFILE%` e o script substitui automaticamente.
+ * 
  * "items": 
- *   Uma lista (array) com as pastas e ficheiros específicos que queres copiar.
+ *   Uma lista (array) com as pastas e ficheiros específicos que queres copiar
+ *   a partir deste "saveBase".
  * 
  * ----------------------------------------------------------------------------
  * 📦 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO ITEM)
@@ -43,11 +56,7 @@
  *   Diz ao script se é uma pasta ("folder") ou um ficheiro ("file").
  * 
  * "targetPath": 
- *   O caminho da pasta/ficheiro dentro do `saveBase` do jogo. 
- * 
- * "saveBase": 
- *   (Opcional) Usado se um item específico estiver numa pasta de ORIGEM 
- *   diferente da pasta principal do jogo.
+ *   O caminho da pasta/ficheiro dentro do "saveBase" do source. 
  * 
  * "subFolder": 
  *   (Opcional) Coloca o item dentro de uma subpasta específica 
@@ -58,43 +67,42 @@
  *   Se for `true`, este item vai para a pasta de Mods, mesmo que o jogo 
  *   principal seja um save normal.
  * 
+ * "displayName": 
+ *   (Opcional) Nome bonito mostrado SÓ na consola (ex: "Back Door Connection"
+ *   em vez de "BackDoorConnection-1694287894"). NUNCA altera pastas, cópias
+ *   ou deletes. Se não existir, aparece o nome real da pasta/ficheiro.
+ * 
  * ----------------------------------------------------------------------------
  * 💡 EXEMPLO PRÁTICO: O JOGO "VALHEIM" (TODOS OS CENÁRIOS)
  * ----------------------------------------------------------------------------
  * 
- * Este exemplo mostra como lidar com saves normais, configs de mods, 
- * e origens diferentes, tudo num só ID.
+ * Este exemplo mostra como lidar com saves normais e configs de mods
+ * (duas origens diferentes) num só ID.
  * 
  * {
  *     "id": 9,
  *     "name": "Valheim",
- *     "saveBase": "C:/Users/ChouKpop/AppData/LocalLow", // Origem padrão (Saves)
  *     "folderName": "Single Player Games/Survival/Valheim", // Destino padrão (Saves)
  *     "isMod": false, // O jogo principal é um save normal
  *     
- *     "items": [
- *         // 1. CENÁRIO NORMAL: Vai para a pasta de saves padrão
- *         { 
- *             "type": "folder", 
- *             "path": "IronGate/Valheim/characters_local" 
- *         },
- *         
- *         // 2. CENÁRIO NORMAL: Vai para a pasta de saves padrão
- *         { 
- *             "type": "folder", 
- *             "path": "IronGate/Valheim/worlds_local" 
- *         },
- *         
- *         // 3. CENÁRIO COMPLEXO: Origem diferente + Destino de Mod + Subpasta
+ *     "sources": [
+ *         // SOURCE 1: os saves (vão para a pasta de saves padrão)
  *         {
- *             "type": "folder",
- *             // A origem não está no saveBase do jogo, então usamos um saveBase customizado
+ *             "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
+ *             "items": [
+ *                 { "type": "folder", "targetPath": "IronGate/Valheim/characters_local" },
+ *                 { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local", "displayName": "Worlds" }
+ *             ]
+ *         },
+ *         
+ *         // SOURCE 2: origem diferente + destino de Mod + subpasta
+ *         {
  *             "saveBase": "C:/Users/ChouKpop/AppData/Roaming/r2modmanPlus-local/Valheim/profiles/Modpack ChouKpop/BepInEx",
- *             "targetPath": "config",
- *             // Força este item a ir para a pasta de Mods (TEST_MODS_BASE_PATH)
- *             "isMod": true, 
- *             // Dentro da pasta do jogo, coloca numa subpasta chamada CONFIGS
- *             "subFolder": "CONFIGS" 
+ *             "items": [
+ *                 // "isMod": true força este item a ir para a pasta de Mods
+ *                 // "subFolder": dentro da pasta do jogo, coloca numa subpasta CONFIGS
+ *                 { "type": "folder", "targetPath": "config", "isMod": true, "subFolder": "CONFIGS" }
+ *             ]
  *         }
  *     ]
  * }
@@ -126,6 +134,11 @@ const readline = require('readline')
 const { exec } = require('child_process')
 
 const CONFIG = {
+    // DEV_MODE = true -> "dry run": the script runs EVERYTHING (menus, checks, comparisons, progress)
+    // but never creates, changes, moves or deletes any file or folder. Missing source folders
+    // don't stop the script either. Use it to test with games that are not installed on this PC.
+    DEV_MODE: true,
+
     GITHUB_BASE_PATH: `D:/Bibliotecas/Others/GitHub/choukpop-games-saves`,
     MODS_BASE_PATH: `D:/Bibliotecas/Others/Jogos`,
     TEST_MODE: false,
@@ -154,12 +167,131 @@ const yellowText = text => c('#ffeb3b', text)
 // CHANGE COLORS
 const purpleText = text => c('#9c27b0', text)
 
+// Allows comments (// and /* */) and trailing commas in database.json (JSONC).
+// It is string-aware, so "C:/path" or "http://..." inside strings are never touched.
+// Comments and trailing commas are replaced by spaces, so error line numbers stay correct.
+function parseJsonWithComments(text) {
+    const outputChars = []
+    let insideString = false
+    let index = 0
+
+    if (text.charCodeAt(0) === 0xFEFF) index++ // skip BOM
+
+    while (index < text.length) {
+        const currentChar = text[index]
+        const nextChar = text[index + 1]
+
+        if (insideString) {
+            outputChars.push(currentChar)
+            if (currentChar === '\\' && nextChar !== undefined) {
+                outputChars.push(nextChar)
+                index += 2
+                continue
+            }
+            if (currentChar === '"') insideString = false
+            index++
+            continue
+        }
+
+        if (currentChar === '"') {
+            insideString = true
+            outputChars.push(currentChar)
+            index++
+            continue
+        }
+
+        // Line comment: blank everything until the end of the line
+        if (currentChar === '/' && nextChar === '/') {
+            while (index < text.length && text[index] !== '\n' && text[index] !== '\r') {
+                outputChars.push(' ')
+                index++
+            }
+            continue
+        }
+
+        // Block comment: blank everything (keeping line breaks) until */
+        if (currentChar === '/' && nextChar === '*') {
+            const endIndex = text.indexOf('*/', index + 2)
+            const commentEnd = endIndex === -1 ? text.length : endIndex + 2
+            while (index < commentEnd) {
+                const isLineBreak = text[index] === '\n' || text[index] === '\r'
+                outputChars.push(isLineBreak ? text[index] : ' ')
+                index++
+            }
+            continue
+        }
+
+        // Trailing comma: remove the last comma before a closing } or ]
+        if (currentChar === '}' || currentChar === ']') {
+            let lookBackIndex = outputChars.length - 1
+            while (lookBackIndex >= 0 && /\s/.test(outputChars[lookBackIndex])) lookBackIndex--
+            if (lookBackIndex >= 0 && outputChars[lookBackIndex] === ',') outputChars[lookBackIndex] = ' '
+        }
+
+        outputChars.push(currentChar)
+        index++
+    }
+
+    return JSON.parse(outputChars.join(''))
+}
+
 const dbPath = path.join(__dirname, 'database.json')
-const parsedDb = JSON.parse(fs.readFileSync(dbPath, 'utf8'))
+const parsedDb = parseJsonWithComments(fs.readFileSync(dbPath, 'utf8'))
+
+function failDatabase(message) {
+    // CHANGE COLORS
+    console.error(redText(`\n[DATABASE ERROR] ${message}\n`))
+    process.exit(1)
+}
+
+function resolveSaveBase(saveBase) {
+    return saveBase.replace('%USERPROFILE%', process.env.USERPROFILE)
+}
+
+// Validates one game and builds:
+//  - game.sources: the sources with the resolved saveBase
+//  - game.items:   all items of all sources in one flat list (same order as the JSON),
+//                  each one knowing its own source (sourceSaveBase / sourceIndex)
+function normalizeGame(game) {
+    const gameLabel = `Game "${game.name}"`
+
+    if (game.saveBase !== undefined || game.items !== undefined) {
+        failDatabase(`${gameLabel} still uses the old format ("saveBase"/"items" at game level). Move them into "sources": [ { "saveBase": "...", "items": [ ... ] } ].`)
+    }
+    if (!Array.isArray(game.sources) || game.sources.length === 0) {
+        failDatabase(`${gameLabel} needs a "sources" list with at least one source.`)
+    }
+
+    const sources = []
+    const items = []
+
+    game.sources.forEach((source, sourceIndex) => {
+        const sourceLabel = `${gameLabel}, source #${sourceIndex + 1}`
+
+        if (typeof source.saveBase !== 'string' || source.saveBase === '') {
+            failDatabase(`${sourceLabel} needs a "saveBase".`)
+        }
+        if (!Array.isArray(source.items) || source.items.length === 0) {
+            failDatabase(`${sourceLabel} needs an "items" list with at least one item.`)
+        }
+
+        const sourceSaveBase = resolveSaveBase(source.saveBase)
+        sources.push({ ...source, saveBase: sourceSaveBase })
+
+        source.items.forEach((item, itemIndex) => {
+            if (item.saveBase !== undefined) {
+                failDatabase(`${sourceLabel}, item #${itemIndex + 1}: "saveBase" inside an item is no longer supported. Create another source with that "saveBase" instead.`)
+            }
+            items.push({ ...item, sourceSaveBase, sourceIndex })
+        })
+    })
+
+    return { ...game, sources, items }
+}
 
 const database = (() => {
-    const gamesList = (parsedDb.games || []).map(g => ({ ...g, _category: 'games' }))
-    const modsList = (parsedDb.mods_configs || []).map(g => ({ ...g, _category: 'mods_configs' }))
+    const gamesList = (parsedDb.games || []).map(g => normalizeGame({ ...g, _category: 'games' }))
+    const modsList = (parsedDb.mods_configs || []).map(g => normalizeGame({ ...g, _category: 'mods_configs' }))
     const all = [...gamesList, ...modsList]
 
     const reservedIds = new Set(
@@ -181,6 +313,14 @@ const database = (() => {
     }))
 })()
 
+// Always used right after a title: an empty line, then the banner (nothing is printed if DEV_MODE is off)
+function printDevBanner() {
+    if (!CONFIG.DEV_MODE) return
+    console.log('')
+    // CHANGE COLORS
+    console.log(yellowText('[DEV MODE] Nothing is created, changed, moved or deleted.'))
+}
+
 function printSectionTitle(title) {
     // CHANGE COLORS
     console.log(dimText('// =========================================='))
@@ -188,6 +328,7 @@ function printSectionTitle(title) {
     console.log(dimText('// ') + purpleText(title))
     // CHANGE COLORS
     console.log(dimText('// =========================================='))
+    printDevBanner()
     console.log('')
 }
 
@@ -252,10 +393,16 @@ function checkIfItemHasContent(itemPath, itemType) {
     }
 }
 
-function getItemPaths(game, item, saveBase) {
-    const itemSaveBase = item.saveBase ? item.saveBase.replace('%USERPROFILE%', process.env.USERPROFILE) : saveBase
-    const sourcePath = path.resolve(itemSaveBase, item.targetPath)
+// Path as shown in the console: Windows style (backslashes), never used to touch the disk
+function toDisplayPath(somePath) {
+    return path.normalize(somePath).replace(/\//g, '\\')
+}
+
+function getItemPaths(game, item) {
+    const sourcePath = path.resolve(item.sourceSaveBase, item.targetPath)
     const itemName = path.basename(sourcePath)
+    // Console-only name (optional "displayName" of the item). NEVER used for paths, copy or delete.
+    const displayName = item.displayName || itemName
 
     const isModItem = item.isMod !== undefined ? item.isMod : game.isMod
 
@@ -276,7 +423,7 @@ function getItemPaths(game, item, saveBase) {
 
     const destPath = path.normalize(path.join(repoBase, item.targetPath))
 
-    return { sourcePath, destPath, itemName, repoBase }
+    return { sourcePath, destPath, itemName, displayName, repoBase }
 }
 
 async function askGameId() {
@@ -286,7 +433,10 @@ async function askGameId() {
     // CHANGE COLORS
     console.log(purpleText('           GAME SAVES BACKUP'))
     // CHANGE COLORS
-    console.log(purpleText('===========================================\n'))
+    console.log(purpleText('==========================================='))
+    // DEV banner below the title, same layout as in printSectionTitle
+    printDevBanner()
+    console.log('')
 
     const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
     const paddingWidth = Math.max(maxNameLength + 2, 25)
@@ -329,28 +479,37 @@ async function checkGameFolder(game) {
     console.log(yellowText('[GAME SAVE FOLDERS]'))
 
     let allExist = true
-    const baseSave = game.saveBase ? game.saveBase.replace('%USERPROFILE%', process.env.USERPROFILE) : ""
+
+    let previousSourceIndex = -1
 
     for (const item of game.items) {
-        const itemSaveBase = item.saveBase
-            ? item.saveBase.replace('%USERPROFILE%', process.env.USERPROFILE)
-            : baseSave
+        // Each source (saveBase) is printed once, as a header, with its items indented below it
+        if (item.sourceIndex !== previousSourceIndex) {
+            previousSourceIndex = item.sourceIndex
+            // CHANGE COLORS
+            console.log(cyanText(toDisplayPath(path.resolve(item.sourceSaveBase))))
+        }
 
-        const fullSavePath = path.resolve(itemSaveBase, item.targetPath)
+        const fullSavePath = path.resolve(item.sourceSaveBase, item.targetPath)
         const exists = fs.existsSync(fullSavePath)
 
+        // CHANGE COLORS
+        console.log(boldColorText(`    ${toDisplayPath(item.targetPath)}`))
+
         if (exists) {
-            // CHANGE COLORS
-            console.log(cyanText(`    ${fullSavePath}`))
             // CHANGE COLORS
             console.log(greenText(`    [OK] Folder found\n`))
         } else {
             // CHANGE COLORS
-            console.log(cyanText(`    ${fullSavePath}`))
-            // CHANGE COLORS
             console.log(redText(`    [ERROR] Folder not found\n`))
             allExist = false
         }
+    }
+
+    if (!allExist && CONFIG.DEV_MODE) {
+        // CHANGE COLORS
+        console.log(yellowText('    [DEV] Missing folders ignored, continuing anyway.\n'))
+        return true
     }
 
     if (!allExist) {
@@ -365,7 +524,6 @@ async function checkGameFolder(game) {
 }
 
 async function checkBackupItems(game) {
-    const saveBase = game.saveBase.replace('%USERPROFILE%', process.env.USERPROFILE)
     const itemsWithStatus = []
 
     console.clear()
@@ -373,24 +531,31 @@ async function checkBackupItems(game) {
     // CHANGE COLORS
     console.log(yellowText('[CHECKING BACKUP ITEMS]\n'))
 
+    let previousRepoBase = null
+
     for (let i = 0; i < game.items.length; i++) {
         const item = game.items[i]
-        const { sourcePath, destPath, itemName } = getItemPaths(game, item, saveBase)
+        const { sourcePath, destPath, itemName, displayName, repoBase } = getItemPaths(game, item)
         const exists = checkIfItemHasContent(destPath, item.type)
 
-        itemsWithStatus.push({ ...item, sourcePath, destPath, itemName, exists })
+        itemsWithStatus.push({ ...item, sourcePath, destPath, itemName, displayName, exists })
+
+        // Each backup destination folder is printed once, as a header, with its items indented below it
+        if (repoBase !== previousRepoBase) {
+            previousRepoBase = repoBase
+            // CHANGE COLORS
+            console.log(cyanText(toDisplayPath(repoBase)))
+        }
 
         if (exists) {
             // CHANGE COLORS
-            console.log(greenText(`[${i + 1}] [${item.type.toUpperCase()}] ${itemName} - EXISTS`))
-            // CHANGE COLORS
-            console.log(cyanText(`    ${destPath}`))
+            console.log(greenText(`    [${i + 1}] [${item.type.toUpperCase()}] ${displayName} - EXISTS`))
         } else {
             // CHANGE COLORS
-            console.log(redText(`[${i + 1}] [${item.type.toUpperCase()}] ${itemName} - NOT FOUND`))
-            // CHANGE COLORS
-            console.log(cyanText(`    ${destPath}`))
+            console.log(redText(`    [${i + 1}] [${item.type.toUpperCase()}] ${displayName} - NOT FOUND`))
         }
+        // CHANGE COLORS
+        console.log(boldColorText(`        ${toDisplayPath(item.targetPath)}`))
         console.log('')
     }
 
@@ -420,7 +585,7 @@ async function askDeletePlan(itemsWithStatus, doCopy) {
 
         if (item.exists) {
             // CHANGE COLORS
-            const shouldDelete = await askYesNoKey(yellowText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.itemName}`) + '\n' + dimText('Delete?'), 'n')
+            const shouldDelete = await askYesNoKey(yellowText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.displayName}`) + '\n' + dimText('Delete?'), 'n')
             if (shouldDelete) {
                 toDelete.push(item)
                 item.action = 'DELETE'
@@ -442,7 +607,7 @@ async function askDeletePlan(itemsWithStatus, doCopy) {
         } else {
             item.action = 'CREATE'
             // CHANGE COLORS
-            console.log(redText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.itemName} - NOT FOUND`))
+            console.log(redText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.displayName} - NOT FOUND`))
             // CHANGE COLORS
             console.log(dimText('    [WILL BE CREATED]'))
         }
@@ -495,6 +660,32 @@ function clearProgressLine() {
     process.stdout.write('\r\x1b[K')
 }
 
+// ----------------------------------------------------------------------------
+// DISK WRITES: these are the ONLY functions that create, change or delete files/folders.
+// In DEV_MODE they do nothing, everything else in the script still runs for real.
+// ----------------------------------------------------------------------------
+function makeDirectory(dirPath) {
+    if (CONFIG.DEV_MODE) return
+    fs.mkdirSync(dirPath, { recursive: true })
+}
+
+function copyFileKeepingDate(sourcePath, destPath, sourceStat) {
+    if (CONFIG.DEV_MODE) return
+    fs.copyFileSync(sourcePath, destPath)
+    // Keep the original mtime, so the next ADD run can trust it
+    fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+}
+
+function alignFileDate(destPath, sourceStat) {
+    if (CONFIG.DEV_MODE) return
+    fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+}
+
+function deletePath(targetPath) {
+    if (CONFIG.DEV_MODE) return
+    fs.rmSync(targetPath, { recursive: true, force: true })
+}
+
 function copyWithProgress(source, dest) {
     const totalFiles = fs.statSync(source).isDirectory() ? countFiles(source) : 1
     const printProgress = createProgressPrinter(totalFiles)
@@ -503,14 +694,12 @@ function copyWithProgress(source, dest) {
     const copyRecursive = (sourcePath, destPath) => {
         const sourceStat = fs.statSync(sourcePath)
         if (sourceStat.isDirectory()) {
-            if (!fs.existsSync(destPath)) fs.mkdirSync(destPath, { recursive: true })
+            if (!fs.existsSync(destPath)) makeDirectory(destPath)
             for (const entryName of fs.readdirSync(sourcePath)) {
                 copyRecursive(path.join(sourcePath, entryName), path.join(destPath, entryName))
             }
         } else {
-            fs.copyFileSync(sourcePath, destPath)
-            // Keep the original mtime, so the next ADD run can trust it
-            fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+            copyFileKeepingDate(sourcePath, destPath, sourceStat)
             copiedFiles++
             printProgress(copiedFiles)
         }
@@ -519,6 +708,8 @@ function copyWithProgress(source, dest) {
     printProgress(0, true)
     copyRecursive(source, dest)
     clearProgressLine()
+
+    return copiedFiles
 }
 
 // SHA-256 by chunks (sync), never loads the whole file into memory
@@ -571,16 +762,19 @@ function syncWithProgress(source, dest) {
         const sourceStat = fs.statSync(sourcePath)
 
         if (sourceStat.isDirectory()) {
-            fs.mkdirSync(destPath, { recursive: true })
+            makeDirectory(destPath)
             const sourceEntries = fs.readdirSync(sourcePath)
 
             for (const entryName of sourceEntries) {
                 syncRecursive(path.join(sourcePath, entryName), path.join(destPath, entryName))
             }
 
-            const sourceEntrySet = new Set(sourceEntries)
-            for (const backupEntryName of fs.readdirSync(destPath)) {
-                if (!sourceEntrySet.has(backupEntryName)) report.onlyInBackup++
+            // (in DEV_MODE the backup folder may not exist, because nothing is created)
+            if (fs.existsSync(destPath)) {
+                const sourceEntrySet = new Set(sourceEntries)
+                for (const backupEntryName of fs.readdirSync(destPath)) {
+                    if (!sourceEntrySet.has(backupEntryName)) report.onlyInBackup++
+                }
             }
             return
         }
@@ -593,16 +787,15 @@ function syncWithProgress(source, dest) {
         )
 
         if (comparison.needsCopy) {
-            fs.mkdirSync(path.dirname(destPath), { recursive: true })
-            fs.copyFileSync(sourcePath, destPath)
-            fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+            makeDirectory(path.dirname(destPath))
+            copyFileKeepingDate(sourcePath, destPath, sourceStat)
             if (comparison.isNew) report.newFiles++
             else report.changedFiles++
         } else {
             report.unchangedFiles++
             if (comparison.verifiedByHash) {
                 // Same content, only the date differed: align it so the hash is not needed next time
-                fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
+                alignFileDate(destPath, sourceStat)
                 report.verifiedByHash++
             }
         }
@@ -643,7 +836,7 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
             else if (action === 'KEEP') color = greenText
             // CHANGE COLORS
             else if (action === 'ADD') color = yellowText
-            console.log(color(`- [${index + 1}] ${item.type} ${item.itemName} - ${action}`))
+            console.log(color(`- [${index + 1}] ${item.type} ${item.displayName} - ${action}`))
         })
     }
     // CHANGE COLORS
@@ -654,12 +847,12 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
         console.log(yellowText('[DELETING...]'))
         for (const item of toDelete) {
             if (fs.existsSync(item.destPath)) {
-                fs.rmSync(item.destPath, { recursive: true, force: true })
+                deletePath(item.destPath)
                 // CHANGE COLORS
-                console.log(redText(`- [${item.itemName}] Deleted`))
+                console.log(redText(`- [${item.displayName}] ${CONFIG.DEV_MODE ? 'Would be deleted' : 'Deleted'}`))
             } else {
                 // CHANGE COLORS
-                console.log(yellowText(`- [${item.itemName}] Not found`))
+                console.log(yellowText(`- [${item.displayName}] Not found`))
             }
         }
         // CHANGE COLORS
@@ -673,21 +866,21 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
             // AQUI ESTÁ A CORREÇÃO: Se for KEEP, ignora a cópia deste item!
             if (item.action === 'KEEP') {
                 // CHANGE COLORS
-                console.log(dimText(`[${item.itemName}] Skipped (KEEP)\n`))
+                console.log(dimText(`[${item.displayName}] Skipped (KEEP)\n`))
                 continue
             }
 
             if (!fs.existsSync(item.sourcePath)) {
                 // CHANGE COLORS
-                console.log(redText(`[${item.itemName}] ERROR: Source not found`))
+                console.log(redText(`[${item.displayName}] ERROR: Source not found`))
                 continue
             }
 
             const destDir = path.dirname(item.destPath)
-            if (!fs.existsSync(destDir)) fs.mkdirSync(destDir, { recursive: true })
+            if (!fs.existsSync(destDir)) makeDirectory(destDir)
 
             // CHANGE COLORS
-            console.log(purpleText(`[${item.type.toUpperCase()}] ${item.itemName}`))
+            console.log(purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`))
             // CHANGE COLORS
             console.log(cyanText(`    From: ${item.sourcePath}`))
             // CHANGE COLORS
@@ -697,7 +890,7 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
                 if (item.action === 'ADD') {
                     const report = syncWithProgress(item.sourcePath, item.destPath)
                     // CHANGE COLORS
-                    console.log(greenText('    [OK] Synced'))
+                    console.log(greenText(CONFIG.DEV_MODE ? '    [DEV] Would be synced' : '    [OK] Synced'))
                     // CHANGE COLORS
                     console.log(dimText(`    New: ${report.newFiles} | Changed: ${report.changedFiles} | Unchanged: ${report.unchangedFiles} (${report.verifiedByHash} verified by hash)`))
                     if (report.onlyInBackup > 0) {
@@ -706,9 +899,9 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
                     }
                     console.log('')
                 } else {
-                    copyWithProgress(item.sourcePath, item.destPath)
+                    const copiedFiles = copyWithProgress(item.sourcePath, item.destPath)
                     // CHANGE COLORS
-                    console.log(greenText('    [OK] Copied\n'))
+                    console.log(greenText(CONFIG.DEV_MODE ? `    [DEV] Would be copied (${copiedFiles} files)\n` : '    [OK] Copied\n'))
                 }
             } catch (err) {
                 // CHANGE COLORS
@@ -719,6 +912,10 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
 
     // CHANGE COLORS
     console.log(greenText('[PROCESS FINISHED]'))
+    if (CONFIG.DEV_MODE) {
+        // CHANGE COLORS
+        console.log(yellowText('[DEV MODE] Nothing was written to the disk.'))
+    }
     console.log('')
 }
 
@@ -745,13 +942,15 @@ async function askOpenSourceFolder(game) {
     // CHANGE COLORS
     const openSource = await askYesNoKey(yellowText('Open save/mod/config folder?'), 'n')
     if (openSource) {
-        const baseSave = game.saveBase ? game.saveBase.replace('%USERPROFILE%', process.env.USERPROFILE) : "";
-        if (baseSave && fs.existsSync(baseSave)) {
-            const windowsPath = baseSave.replace(/\//g, '\\');
-            exec(`explorer "${windowsPath}"`);
-        } else {
-            // CHANGE COLORS
-            console.log(redText('    [ERROR] Source folder (saveBase) not found on disk.'));
+        // One Explorer window per source (saveBase) of the game
+        for (const source of game.sources) {
+            if (fs.existsSync(source.saveBase)) {
+                const windowsPath = source.saveBase.replace(/\//g, '\\');
+                exec(`explorer "${windowsPath}"`);
+            } else {
+                // CHANGE COLORS
+                console.log(redText(`    [ERROR] Source folder (saveBase) not found on disk: ${source.saveBase}`));
+            }
         }
     }
 }

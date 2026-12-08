@@ -3,132 +3,181 @@
         {
             "id": 0,
             "name": "TEST ENVIRONMENT",
-            "saveBase": "%USERPROFILE%/Desktop",
             "folderName": "Backup Test",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "save game" },
-                { "type": "folder", "targetPath": "config game" },
-                { "type": "folder", "targetPath": "removed game" },
-                { "type": "file", "targetPath": "config.json" }
+            "sources": [
+                {
+                    "saveBase": "%USERPROFILE%/Desktop",
+                    "items": [
+                        { "type": "folder", "targetPath": "save game" },
+                        { "type": "folder", "targetPath": "config game" },
+                        { "type": "folder", "targetPath": "removed game" },
+                        { "type": "file", "targetPath": "config.json" }
+                    ]
+                }
             ]
         },
         {
             "name": "Control",
-            "saveBase": "E:/Programas",
             "folderName": "Single Player Games/Story/Control",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "Steam/userdata/295657477/870780/remote" }
+            "sources": [
+                {
+                    "saveBase": "E:/Programas",
+                    "items": [
+                        { "type": "folder", "targetPath": "Steam/userdata/295657477/870780/remote" }
+                    ]
+                }
             ]
         },
         {
             "name": "GTA 5 Enhanced",
-            "saveBase": "C:/Users/ChouKpop/Documents",
             "folderName": "Single Player Games/Story/GTA 5",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/Documents",
+                    "items": [
+                        { "type": "folder", "targetPath": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
+                    ]
+                }
             ]
         },
         {
             "name": "Hogwarts Legacy",
-            "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Story/Hogwarts Legacy",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
-                { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/SaveGames" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
+                        { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/SaveGames" }
+                    ]
+                }
             ]
         },
         {
             "name": "Palworld (Save)",
-            "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Survival/Palworld",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "Pal/Saved/SaveGames" },
-                { "type": "folder", "targetPath": "Pal/Saved/Config/Windows" },
-                { "type": "folder", "targetPath": "Pal/Saved/Mods" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "Pal/Saved/SaveGames" },
+                        { "type": "folder", "targetPath": "Pal/Saved/Config/Windows" },
+                        { "type": "folder", "targetPath": "Pal/Saved/Mods" }
+                    ]
+                }
             ]
         },
         {
             "name": "Pragmata",
-            "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
             "folderName": "Single Player Games/Story/Pragmata",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "GSE Saves/3960267276/remote/win64_save" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+                    "items": [
+                        { "type": "folder", "targetPath": "GSE Saves/3960267276/remote/win64_save" }
+                    ]
+                }
             ]
         },
         {
             "name": "Stellar Blade (Save)",
-            "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Story/Stellar Blade",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "SB/Saved/SaveGames/76561198255923205" },
-                { "type": "folder", "targetPath": "SB/Saved/Config/WindowsNoEditor" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "SB/Saved/SaveGames/76561198255923205" },
+                        { "type": "folder", "targetPath": "SB/Saved/Config/WindowsNoEditor" }
+                    ]
+                }
             ]
         },
         {
             "name": "Supermarket Simulator",
-            "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
             "folderName": "Single Player Games/Simulation/Supermarket Simulator",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "Nokta Games/Supermarket Simulator" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
+                    "items": [
+                        { "type": "folder", "targetPath": "Nokta Games/Supermarket Simulator" }
+                    ]
+                }
             ]
         },
         {
             "name": "Valheim (Save)",
-            "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
             "folderName": "Single Player Games/Survival/Valheim",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "IronGate/Valheim/characters_local" },
-                { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
+                    "items": [
+                        { "type": "folder", "targetPath": "IronGate/Valheim/characters_local" },
+                        { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local" }
+                    ]
+                }
             ]
         },
         {
             "name": "Abiotic Factor",
-            "saveBase": "C:/Users/ChouKpop/AppData/Local",
             "folderName": "Single Player Games/Survival/Abiotic Factor",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "AbioticFactor/Saved/SaveGames/76561198255923205" },
-                { "type": "folder", "targetPath": "AbioticFactor/Saved/Config/WindowsEditor" },
-                { "type": "folder", "targetPath": "AbioticFactor/Saved/Config/Windows" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "AbioticFactor/Saved/SaveGames/76561198255923205" },
+                        { "type": "folder", "targetPath": "AbioticFactor/Saved/Config/WindowsEditor" },
+                        { "type": "folder", "targetPath": "AbioticFactor/Saved/Config/Windows" }
+                    ]
+                }
             ]
         },
         {
             "name": "Renpy Games",
-            "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
             "folderName": "Single Player Games/Renpy",
             "isMod": false,
-            "items": [
-                { "type": "folder", "targetPath": "RenPy/BackDoorConnection-1694287894" },
-                { "type": "folder", "targetPath": "RenPy/GameOfHearts-1681855218" },
-                { "type": "folder", "targetPath": "RenPy/Milfy City" },
-                { "type": "folder", "targetPath": "RenPy/One-1648513730" },
-                { "type": "folder", "targetPath": "RenPy/Shattered_Minds-1653986991" },
-                { "type": "folder", "targetPath": "RenPy/StrandedvSteam-1728246272" },
-                { "type": "folder", "targetPath": "RenPy/LIVINGWITHVICKYREMAKE" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+                    "items": [
+                        { "type": "folder", "targetPath": "RenPy/BackDoorConnection-1694287894", "displayName": "Back Door Connection" },
+                        { "type": "folder", "targetPath": "RenPy/GameOfHearts-1681855218", "displayName": "Game Of Hearts" },
+                        { "type": "folder", "targetPath": "RenPy/Milfy City" },
+                        { "type": "folder", "targetPath": "RenPy/One-1648513730", "displayName": "Mad Adventure" },
+                        { "type": "folder", "targetPath": "RenPy/Shattered_Minds-1653986991", "displayName": "Shattered Minds" },
+                        { "type": "folder", "targetPath": "RenPy/StrandedvSteam-1728246272", "displayName": "Stranded vSteam" },
+                        { "type": "folder", "targetPath": "RenPy/LIVINGWITHVICKYREMAKE", "displayName": "Living With Vicky Remake" }
+                    ]
+                }
             ]
         },
         {
             "id": 99,
             "name": "Wallpaper Engine",
-            "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine",
             "folderName": "Wallpaper Engine",
             "isMod": false,
-            "items": [
+            "sources": [
                 {
-                    "type": "folder",
                     "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine/projects",
-                    "targetPath": "myprojects"
+                    "items": [
+                        { "type": "folder", "targetPath": "myprojects" }
+                    ]
                 },
-                { "type": "file", "targetPath": "config.json" }
+                {
+                    "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine",
+                    "items": [
+                        { "type": "file", "targetPath": "config.json" }
+                    ]
+                }
             ]
         }
     ],
@@ -136,104 +185,123 @@
     "mods_configs": [
         {
             "name": "Palworld (Mods / Config)",
-            "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
             "folderName": "Palworld",
             "isMod": true,
-            "items": [
-                { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
+            "sources": [
                 {
-                    "type": "folder",
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "targetPath": "BaseRenamingUtility",
-                    "subFolder": "MODDED/CONFIGS"
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
+                    "items": [
+                        { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" }
+                    ]
                 },
                 {
-                    "type": "file",
                     "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "targetPath": "Pal/Saved/PalInsightSettings.lua",
-                    "subFolder": "MODDED/CONFIGS"
+                    "items": [
+                        { "type": "folder", "targetPath": "BaseRenamingUtility", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "Pal/Saved/PalInsightSettings.lua", "subFolder": "MODDED/CONFIGS" }
+                    ]
                 }
             ]
         },
         {
             "name": "Valheim (Config)",
-            "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
             "folderName": "Valheim",
             "isMod": true,
-            "items": [
-                { "type": "folder", "targetPath": "r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx/config", "subFolder": "MODDED/CONFIGS" }
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+                    "items": [
+                        { "type": "folder", "targetPath": "r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx/config", "subFolder": "MODDED/CONFIGS" }
+                    ]
+                }
             ]
         },
         {
             "name": "Stellar Blade (Mods) OLD CNS",
-            "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
             "folderName": "Stellar Blade",
             "isMod": true,
-            "items": [
-                { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/OLD MODS" },
-                { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/OLD MODS" },
-                { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/OLD MODS" },
-                { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/CNS MODS FILES" }
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+                    "items": [
+                        { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/OLD MODS" },
+                        { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/OLD MODS" },
+                        { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/OLD MODS" },
+                        { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/CNS MODS FILES" }
+                    ]
+                }
             ]
         },
         {
             "name": "Stellar Blade (Mods) NEW CNS",
-            "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
             "folderName": "Stellar Blade",
             "isMod": true,
-            "items": [
-                { "type": "file", "targetPath": "SB/Binaries/Win64/version.dll", "subFolder": "MODDED/NEW MODS" },
-                { "type": "folder", "targetPath": "SB/DNA", "subFolder": "MODDED/NEW MODS" }
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+                    "items": [
+                        { "type": "file", "targetPath": "SB/Binaries/Win64/version.dll", "subFolder": "MODDED/NEW MODS" },
+                        { "type": "folder", "targetPath": "SB/DNA", "subFolder": "MODDED/NEW MODS" }
+                    ]
+                }
             ]
         },
         {
             "name": "GTA 5 Enhanced (Mods / Config)",
-            "saveBase": "E:/Programas/Steam/steamapps/common/Grand Theft Auto V Enhanced",
             "folderName": "GTA 5",
             "isMod": true,
-            "items": [
-                { "type": "file", "targetPath": "args.txt", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "dinput8.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "HeapAdjuster.asi", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "HeapAdjuster.ini", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "MinHook.x64.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "PackfileLimitAdjusterEnhanced.asi", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "PackfileLimitAdjusterEnhanced.ini", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "RageOpenV.asi", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "ScriptHookV.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "ScriptHookVDotNet.asi", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "ScriptHookVDotNet.ini", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "ScriptHookVDotNet2.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "ScriptHookVDotNet3.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "TrainerV.asi", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "trainerv.ini", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
+            "sources": [
                 {
-                    "type": "file",
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Grand Theft Auto V Enhanced",
+                    "items": [
+                        { "type": "file", "targetPath": "args.txt", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "dinput8.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "HeapAdjuster.asi", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "HeapAdjuster.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "MinHook.x64.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "PackfileLimitAdjusterEnhanced.asi", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "PackfileLimitAdjusterEnhanced.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "RageOpenV.asi", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ScriptHookV.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ScriptHookVDotNet.asi", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ScriptHookVDotNet.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ScriptHookVDotNet2.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ScriptHookVDotNet3.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "TrainerV.asi", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "trainerv.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" }
+                    ]
+                },
+                {
                     "saveBase": "C:/Users/ChouKpop/AppData/Roaming/",
-                    "targetPath": "TrainerV/Enhanced/trainerV.ini",
-                    "subFolder": "MODDED/CONFIGS"
+                    "items": [
+                        { "type": "file", "targetPath": "TrainerV/Enhanced/trainerV.ini", "subFolder": "MODDED/CONFIGS" }
+                    ]
                 }
             ]
         },
         {
             "name": "Control (Mods / Configs)",
-            "saveBase": "E:/Programas/Steam/steamapps/common/Control",
             "folderName": "Control",
             "isMod": true,
-            "items": [
-                { "type": "folder", "targetPath": "data/globaldb", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "data_pc", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "plugins", "subFolder": "MODDED/MODS" },
-                { "type": "folder", "targetPath": "ControlPauseFix-docs", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "iphlpapi.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "dxgi.dll", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
-                { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
-                // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Control",
+                    "items": [
+                        { "type": "folder", "targetPath": "data/globaldb", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "data_pc", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "plugins", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "ControlPauseFix-docs", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "iphlpapi.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "dxgi.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
+                        // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
             ]
         }
     ]
