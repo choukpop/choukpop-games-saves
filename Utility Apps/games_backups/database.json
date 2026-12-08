@@ -217,6 +217,24 @@
                     "subFolder": "MODDED/CONFIGS"
                 }
             ]
+        },
+        {
+            "name": "Control (Mods / Configs)",
+            "saveBase": "E:/Programas/Steam/steamapps/common/Control",
+            "folderName": "Control",
+            "isMod": true,
+            "items": [
+                { "type": "folder", "targetPath": "data/globaldb", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "data_pc", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "plugins", "subFolder": "MODDED/MODS" },
+                { "type": "folder", "targetPath": "ControlPauseFix-docs", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "iphlpapi.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "dxgi.dll", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
+                { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
+                // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
+            ]
         }
     ]
 }
