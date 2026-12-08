@@ -102,6 +102,20 @@
             ]
         },
         {
+            "name": "Renpy Games",
+            "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+            "folderName": "Single Player Games/Renpy",
+            "isMod": false,
+            "items": [
+                { "type": "folder", "targetPath": "RenPy/BackDoorConnection-1694287894" },
+                { "type": "folder", "targetPath": "RenPy/GameOfHearts-1681855218" },
+                { "type": "folder", "targetPath": "RenPy/Milfy City" },
+                { "type": "folder", "targetPath": "RenPy/One-1648513730" },
+                { "type": "folder", "targetPath": "RenPy/Shattered_Minds-1653986991" },
+                { "type": "folder", "targetPath": "RenPy/StrandedvSteam-1728246272" }
+            ]
+        },
+        {
             "id": 99,
             "name": "Wallpaper Engine",
             "saveBase": "D:/SteamLibrary/steamapps/common/wallpaper_engine",
