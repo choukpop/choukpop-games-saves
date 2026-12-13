@@ -18,6 +18,20 @@
             ]
         },
         {
+            "name": "Stellar Blade",
+            "folderName": "Single Player Games/Story/Stellar Blade",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "SB/Saved/SaveGames/76561198255923205" },
+                        { "type": "folder", "targetPath": "SB/Saved/Config/WindowsNoEditor" }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Control",
             "folderName": "Single Player Games/Story/Control",
             "isMod": false,
@@ -31,34 +45,7 @@
             ]
         },
         {
-            "name": "GTA 5 Enhanced",
-            "folderName": "Single Player Games/Story/GTA 5",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/Documents",
-                    "items": [
-                        { "type": "folder", "targetPath": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Hogwarts Legacy",
-            "folderName": "Single Player Games/Story/Hogwarts Legacy",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "items": [
-                        { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
-                        { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/SaveGames" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Palworld (Save)",
+            "name": "Palworld",
             "folderName": "Single Player Games/Survival/Palworld",
             "isMod": false,
             "sources": [
@@ -73,47 +60,7 @@
             ]
         },
         {
-            "name": "Pragmata",
-            "folderName": "Single Player Games/Story/Pragmata",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
-                    "items": [
-                        { "type": "folder", "targetPath": "GSE Saves/3960267276/remote/win64_save" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Stellar Blade (Save)",
-            "folderName": "Single Player Games/Story/Stellar Blade",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "items": [
-                        { "type": "folder", "targetPath": "SB/Saved/SaveGames/76561198255923205" },
-                        { "type": "folder", "targetPath": "SB/Saved/Config/WindowsNoEditor" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Supermarket Simulator",
-            "folderName": "Single Player Games/Simulation/Supermarket Simulator",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
-                    "items": [
-                        { "type": "folder", "targetPath": "Nokta Games/Supermarket Simulator" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Valheim (Save)",
+            "name": "Valheim",
             "folderName": "Single Player Games/Survival/Valheim",
             "isMod": false,
             "sources": [
@@ -142,6 +89,74 @@
             ]
         },
         {
+            "name": "Clair Obscur Expedition 33",
+            "folderName": "Single Player Games/Story/Clair Obscur Expedition 33",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "Sandfall/Saved/SaveGames/76561198255923205" },
+                        { "type": "folder", "targetPath": "Sandfall/Saved/Config/Windows" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Pragmata",
+            "folderName": "Single Player Games/Story/Pragmata",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+                    "items": [
+                        { "type": "folder", "targetPath": "GSE Saves/3960267276/remote/win64_save" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Hogwarts Legacy",
+            "folderName": "Single Player Games/Story/Hogwarts Legacy",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/Config/WindowsNoEditor" },
+                        { "type": "folder", "targetPath": "Hogwarts Legacy/Saved/SaveGames" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Supermarket Simulator",
+            "folderName": "Single Player Games/Simulation/Supermarket Simulator",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
+                    "items": [
+                        { "type": "folder", "targetPath": "Nokta Games/Supermarket Simulator" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "GTA 5 Enhanced",
+            "folderName": "Single Player Games/Story/GTA 5",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/Documents",
+                    "items": [
+                        { "type": "folder", "targetPath": "Rockstar Games/GTAV Enhanced/Profiles/6C3EC2A3" }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": 98,
             "name": "Renpy Games",
             "folderName": "Single Player Games/Renpy",
             "isMod": false,
@@ -156,20 +171,6 @@
                         { "type": "folder", "targetPath": "RenPy/Shattered_Minds-1653986991", "displayName": "Shattered Minds" },
                         { "type": "folder", "targetPath": "RenPy/StrandedvSteam-1728246272", "displayName": "Stranded vSteam" },
                         { "type": "folder", "targetPath": "RenPy/LIVINGWITHVICKYREMAKE", "displayName": "Living With Vicky Remake" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Clair Obscur Expedition 33 (Save)",
-            "folderName": "Single Player Games/Story/Clair Obscur Expedition 33",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "items": [
-                        { "type": "folder", "targetPath": "Sandfall/Saved/SaveGames/76561198255923205" },
-                        { "type": "folder", "targetPath": "Sandfall/Saved/Config/Windows" }
                     ]
                 }
             ]
@@ -198,42 +199,9 @@
 
     "mods_configs": [
         {
-            "name": "Palworld (Mods / Config)",
-            "folderName": "Palworld",
-            "isMod": true,
-            "sources": [
-                {
-                    "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
-                    "items": [
-                        { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss/Mods", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" }
-                    ]
-                },
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "items": [
-                        { "type": "folder", "targetPath": "BaseRenamingUtility", "subFolder": "MODDED/CONFIGS" },
-                        { "type": "file", "targetPath": "Pal/Saved/PalInsightSettings.lua", "subFolder": "MODDED/CONFIGS" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Valheim (Config)",
-            "folderName": "Valheim",
-            "isMod": true,
-            "sources": [
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
-                    "items": [
-                        { "type": "folder", "targetPath": "r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx/config", "subFolder": "MODDED/CONFIGS" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Stellar Blade (Mods) OLD CNS",
+            "id": 1,
+            "name": "Stellar Blade OLD CNS",
+            "categories": ["mods"],
             "folderName": "Stellar Blade",
             "isMod": true,
             "sources": [
@@ -249,7 +217,9 @@
             ]
         },
         {
-            "name": "Stellar Blade (Mods) NEW CNS",
+            "id": 1.1,
+            "name": "Stellar Blade NEW CNS",
+            "categories": ["mods"],
             "folderName": "Stellar Blade",
             "isMod": true,
             "sources": [
@@ -263,7 +233,101 @@
             ]
         },
         {
-            "name": "GTA 5 Enhanced (Mods / Config)",
+            "name": "Control",
+            "categories": ["mods", "configs"],
+            "folderName": "Control",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Control",
+                    "items": [
+                        { "type": "folder", "targetPath": "data/globaldb", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "data_pc", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "plugins", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "ControlPauseFix-docs", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "iphlpapi.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "dxgi.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
+                        // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Palworld",
+            "categories": ["mods", "configs"],
+            "folderName": "Palworld",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
+                    "items": [
+                        { "type": "folder", "targetPath": "Pal/Binaries/Win64/ue4ss", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "Pal/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "Pal/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "Pal/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" }
+                    ]
+                },
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "BaseRenamingUtility", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "Pal/Saved/PalInsightSettings.lua", "subFolder": "MODDED/CONFIGS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Valheim",
+            "categories": ["configs"],
+            "folderName": "Valheim",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Roaming",
+                    "items": [
+                        { "type": "folder", "targetPath": "r2modmanPlus-local/Valheim/profiles/ChouKpop v1.0/BepInEx/config", "subFolder": "MODDED/CONFIGS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Abiotic Factor",
+            "categories": ["mods"],
+            "folderName": "Abiotic Factor",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/AbioticFactor",
+                    "items": [
+                        { "type": "folder", "targetPath": "AbioticFactor/Binaries/Win64/ue4ss", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "AbioticFactor/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "AbioticFactor/Content/Paks/~mods", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Clair Obscur Expedition 33",
+            "categories": ["mods", "configs"],
+            "folderName": "Clair Obscur Expedition 33",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Expedition 33",
+                    "items": [
+                        { "type": "folder", "targetPath": "Sandfall/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "Sandfall/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "Sandfall/Binaries/Win64/OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "GTA 5 Enhanced",
+            "categories": ["mods", "configs"],
             "folderName": "GTA 5",
             "isMod": true,
             "sources": [
@@ -292,43 +356,6 @@
                     "saveBase": "C:/Users/ChouKpop/AppData/Roaming/",
                     "items": [
                         { "type": "file", "targetPath": "TrainerV/Enhanced/trainerV.ini", "subFolder": "MODDED/CONFIGS" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Control (Mods / Configs)",
-            "folderName": "Control",
-            "isMod": true,
-            "sources": [
-                {
-                    "saveBase": "E:/Programas/Steam/steamapps/common/Control",
-                    "items": [
-                        { "type": "folder", "targetPath": "data/globaldb", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "data_pc", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "plugins", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "ControlPauseFix-docs", "subFolder": "MODDED/MODS" },
-                        { "type": "file", "targetPath": "iphlpapi.dll", "subFolder": "MODDED/MODS" },
-                        { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
-                        { "type": "file", "targetPath": "dxgi.dll", "subFolder": "MODDED/MODS" },
-                        { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
-                        { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
-                        // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
-                    ]
-                }
-            ]
-        },
-        {
-            "name": "Clair Obscur Expedition 33 (Mods / Configs)",
-            "folderName": "Clair Obscur Expedition 33",
-            "isMod": true,
-            "sources": [
-                {
-                    "saveBase": "E:/Programas/Steam/steamapps/common/Expedition 33",
-                    "items": [
-                        { "type": "folder", "targetPath": "Sandfall/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "Sandfall/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
-                        { "type": "file", "targetPath": "Sandfall/Binaries/Win64/OptiScaler.ini", "subFolder": "MODDED/MODS" }
                     ]
                 }
             ]

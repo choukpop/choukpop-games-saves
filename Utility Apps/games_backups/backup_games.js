@@ -18,6 +18,9 @@
  *   garantir que fica no fim da lista), coloca "id". Se não colocares nada,
  *   o script gera automaticamente um ID sequencial (0, 1, 2...).
  *   O ID `0` fica normalmente com o TEST ENVIRONMENT (primeiro do JSON).
+ *   Para agrupar versões do mesmo jogo usa sub-IDs: 1.1 e 1.2. O número 1
+ *   fica ocupado e o jogo automático seguinte da mesma lista é o 2.
+ *   A partir de 10 sub-IDs escreve como texto ("1.10"), senão 1.10 = 1.1.
  * 
  * "name": 
  *   O nome que vai aparecer no menu do terminal.
@@ -36,6 +39,11 @@
  *   Podes ter 1, 2 ou 10 sources, conforme o jogo precisar. A ordem da lista
  *   é a ordem em que aparecem no terminal.
  * 
+ * "categories":
+ *   (Opcional, só em "mods_configs") O que o jogo tem: "mods", "configs" ou
+ *   os dois (ex: ["mods", "configs"]). Aparece como etiqueta no menu.
+ *   É só informativo: não muda pastas nem cópias.
+ *
  * ----------------------------------------------------------------------------
  * 📍 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO SOURCE)
  * ----------------------------------------------------------------------------
@@ -118,11 +126,20 @@
  *
  * "mods_configs":
  *   Jogos que são apenas mods/configs (ex: "Palworld Mods").
- *   No menu aparecem numa secção separada, mas os IDs automáticos
- *   são partilhados com a lista "games" (nunca há colisões).
+ *   Têm o seu próprio menu (e o de instalação), com IDs independentes
+ *   da lista "games" (os automáticos começam em 1).
  *
  * Um jogo pode estar em "games" (o save) e outro objeto com o mesmo nome
  * em "mods_configs" (os mods desse jogo) — como o Palworld.
+ *
+ * ----------------------------------------------------------------------------
+ * 📥 INSTALAR MODS / CONFIGS (opção 3 do menu)
+ * ----------------------------------------------------------------------------
+ *
+ * Usa as mesmas entradas de "mods_configs", no sentido inverso:
+ *   MODS_BASE_PATH/folderName/subFolder/targetPath  →  saveBase/targetPath
+ *
+ * Só copia o que é novo ou diferente. NUNCA apaga nada na pasta do jogo.
  */
 
 'use strict'
@@ -143,8 +160,12 @@ const CONFIG = {
     GITHUB_BASE_PATH: `D:/Bibliotecas/Others/GitHub/choukpop-games-saves`,
     MODS_BASE_PATH: `D:/Bibliotecas/Others/Jogos`,
     TEST_MODE: false,
+    // true = "Install" doesn't check if the game folder exists: it creates the missing folders and copies the files
+    SKIP_GAME_FOLDER_CHECK: false,
     TEST_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups`,
-    TEST_MODS_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups/mods_configs`
+    TEST_MODS_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups/mods_configs`,
+    // TEST_MODE: "Install" writes here instead of the real game folders
+    TEST_INSTALL_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups/installed`
 }
 
 // Sync (ADD mode) settings
@@ -249,6 +270,20 @@ function resolveSaveBase(saveBase) {
     return saveBase.replace('%USERPROFILE%', process.env.USERPROFILE)
 }
 
+// Tags shown in the menu, each one always in its own column
+const CATEGORY_TAGS = [
+    // CHANGE COLORS
+    { key: 'mods', label: '[MODS]', color: purpleText },
+    // CHANGE COLORS
+    { key: 'configs', label: '[CONFIGS]', color: yellowText }
+]
+
+function formatCategoryTags(game) {
+    return CATEGORY_TAGS
+        .map(tag => game.categories.includes(tag.key) ? tag.color(tag.label) : ' '.repeat(tag.label.length))
+        .join(' ')
+}
+
 // Validates one game and builds:
 //  - game.sources: the sources with the resolved saveBase
 //  - game.items:   all items of all sources in one flat list (same order as the JSON),
@@ -287,31 +322,36 @@ function normalizeGame(game) {
         })
     })
 
-    return { ...game, sources, items }
+    // "categories" accepts a string or an array; it is always stored as an array
+    const categories = [].concat(game.categories || []).map(category => String(category).toLowerCase())
+    const unknownCategory = categories.find(category => !CATEGORY_TAGS.some(tag => tag.key === category))
+    if (unknownCategory !== undefined) {
+        failDatabase(`${gameLabel}: unknown category "${unknownCategory}". Use "mods" and/or "configs".`)
+    }
+
+    return { ...game, categories, sources, items }
 }
 
 const database = (() => {
     const gamesList = (parsedDb.games || []).map(g => normalizeGame({ ...g, _category: 'games' }))
     const modsList = (parsedDb.mods_configs || []).map(g => normalizeGame({ ...g, _category: 'mods_configs' }))
-    const all = [...gamesList, ...modsList]
+    // Each list has its own ids: custom ids are kept, the others are generated inside that list
+    const assignIds = (list, firstAutoId) => {
+        // 1.1 and 1.2 both reserve the number 1
+        const reservedIds = new Set(
+            list.filter(game => game.id !== undefined).map(game => Math.trunc(Number(game.id)))
+        )
 
-    const reservedIds = new Set(
-        all.filter(g => g.id !== undefined).map(g => g.id)
-    )
+        let nextAutoId = firstAutoId
+        const getAutoId = () => {
+            while (reservedIds.has(nextAutoId)) nextAutoId++
+            return nextAutoId++
+        }
 
-    let nextAutoId = 0
-    const getIdAuto = () => {
-        while (reservedIds.has(nextAutoId)) nextAutoId++
-        const id = nextAutoId
-        reservedIds.add(id)
-        nextAutoId++
-        return id
+        return list.map(game => ({ ...game, id: game.id !== undefined ? game.id : getAutoId() }))
     }
 
-    return all.map(game => ({
-        ...game,
-        id: game.id !== undefined ? game.id : getIdAuto()
-    }))
+    return [...assignIds(gamesList, 0), ...assignIds(modsList, 1)]
 })()
 
 // Always used right after a title: an empty line, then the banner (nothing is printed if DEV_MODE is off)
@@ -427,50 +467,104 @@ function getItemPaths(game, item) {
     return { sourcePath, destPath, itemName, displayName, repoBase }
 }
 
-async function askGameId() {
-    console.clear()
+function printMainTitle(subtitle) {
     // CHANGE COLORS
-    console.log(purpleText('==========================================='))
+    console.log(dimText('==========================================='))
     // CHANGE COLORS
-    console.log(purpleText('           GAME SAVES BACKUP'))
+    console.log(purpleText('              GAMES MANAGER'))
     // CHANGE COLORS
-    console.log(purpleText('==========================================='))
+    console.log(dimText('==========================================='))
     // DEV banner below the title, same layout as in printSectionTitle
     printDevBanner()
     console.log('')
 
-    const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
-    const paddingWidth = Math.max(maxNameLength + 2, 25)
+    if (subtitle) {
+        // CHANGE COLORS
+        console.log(boldColorText(subtitle))
+        console.log('')
+    }
+}
 
-    const printSection = (title, category) => {
-        const list = database
-            .filter(g => g._category === category)
-            .sort((a, b) => a.id - b.id)
+// Subtitle shown in each submenu
+const MENU_SUBTITLES = {
+    saves: 'Backup Games',
+    mods: 'Backup Mods / Configs',
+    install: 'Install Mods / Configs'
+}
 
-        if (list.length === 0) return
+// Returns 'saves', 'mods', 'install' or null (exit)
+async function askMainMenu() {
+    let errorMessage = ''
+
+    while (true) {
+        console.clear()
+        printMainTitle()
+        // CHANGE COLORS
+        console.log(`${cyanText('1'.padEnd(3))} Save Backups`)
+        // CHANGE COLORS
+        console.log(`${cyanText('2'.padEnd(3))} Mods / Configs`)
+        // CHANGE COLORS
+        console.log(`${cyanText('3'.padEnd(3))} Install Mods / Configs`)
+        console.log('')
+        // CHANGE COLORS
+        if (errorMessage) console.log(redText(errorMessage))
 
         // CHANGE COLORS
-        console.log(yellowText(`[${title}]`))
+        const option = await askText(yellowText('Option (enter = exit):') + ' ')
+
+        if (!option) return null
+        if (option === '1') return 'saves'
+        if (option === '2') return 'mods'
+        if (option === '3') return 'install'
+        errorMessage = `Invalid option: ${option}`
+    }
+}
+
+// mode = 'saves' (games), 'mods' or 'install' (both list mods/configs). Returns null to go back.
+async function askGameId(mode) {
+    const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
+    const paddingWidth = Math.max(maxNameLength + 2, 25)
+    const category = mode === 'saves' ? 'games' : 'mods_configs'
+    const sectionTitle = mode === 'saves' ? 'GAMES' : 'MODS / CONFIGS'
+    const list = database
+        .filter(game => game._category === category)
+        .sort((first, second) => String(first.id).localeCompare(String(second.id), undefined, { numeric: true }))
+    let errorMessage = ''
+
+    while (true) {
+        console.clear()
+        // CHANGE COLORS
+        printMainTitle(purpleText(MENU_SUBTITLES[mode]))
+
+        // CHANGE COLORS
+        console.log(yellowText(`[${sectionTitle}]`))
         list.forEach(game => {
             const itemCount = game.items.length
             const itemText = itemCount === 1 ? '1 item' : `${itemCount} items`
             const paddedName = game.name.padEnd(paddingWidth, ' ')
+            const tags = category === 'mods_configs' ? `${formatCategoryTags(game)}   ` : ''
 
             // CHANGE COLORS
-            console.log(`${cyanText(game.id.toString().padEnd(3))} ${paddedName} ${dimText(`(${itemText})`)}`)
+            console.log(`${cyanText(game.id.toString().padEnd(3))} ${paddedName} ${tags}${dimText(`(${itemText})`)}`)
         })
         console.log('')
+
+        // CHANGE COLORS
+        if (errorMessage) console.log(redText(errorMessage))
+
+        const actionText = mode === 'install' ? 'install' : 'back up'
+        // CHANGE COLORS
+        const gameIdText = await askText(yellowText(`Game ID to ${actionText} (enter = back):`) + ' ')
+
+        if (!gameIdText) return null
+
+        // "1,1" is accepted as "1.1"
+        const typedId = gameIdText.replace(',', '.')
+
+        const game = list.find(entry => String(entry.id) === typedId)
+        if (game) return game
+        errorMessage = `Invalid ID: ${gameIdText}`
     }
-
-    printSection('GAMES', 'games')
-    printSection('MODS / CONFIGS', 'mods_configs')
-
-    // CHANGE COLORS
-    const gameIdStr = await askText(yellowText('Game ID to back up (enter = exit):') + ' ')
-
-    if (!gameIdStr) return null
-    const gameId = parseInt(gameIdStr)
-    return database.find(g => g.id === gameId) || null
 }
 
 async function checkGameFolder(game) {
@@ -515,9 +609,9 @@ async function checkGameFolder(game) {
 
     if (!allExist) {
         // CHANGE COLORS
-        console.log(redText('    The script will now close.'))
+        console.log(redText('    Backup cancelled.'))
         // CHANGE COLORS
-        await askText(dimText('\nPress enter to exit...'))
+        await askText(dimText('\nPress enter to return to the main menu...'))
         console.log('')
         return false
     }
@@ -956,57 +1050,216 @@ async function askOpenSourceFolder(game) {
     }
 }
 
-async function askRunAgain() {
-    // CHANGE COLORS
-    const doAnother = await askYesNoKey(yellowText('Do you want to back up another game?'), 'n')
-    return doAnother
+// ----------------------------------------------------------------------------
+// INSTALL MODS / CONFIGS: stored files (MODS_BASE_PATH) -> game folder
+// Uses syncWithProgress, so it only copies new/changed files and never deletes.
+// ----------------------------------------------------------------------------
+function getInstallPaths(game, item) {
+    const { sourcePath, destPath, displayName } = getItemPaths(game, item)
+    let gamePath = sourcePath
+
+    if (CONFIG.TEST_MODE) {
+        const testBase = path.join(CONFIG.TEST_INSTALL_BASE_PATH, game.folderName || game.name, `source_${item.sourceIndex + 1}`)
+        gamePath = path.join(testBase, item.targetPath)
+    }
+
+    return { storedPath: destPath, gamePath, displayName }
 }
 
-async function runBackupCycle() {
-    while (true) {
-        console.clear()
-        const game = await askGameId()
+// Read only: counts what an install would do, without writing anything
+function analyzeInstall(storedPath, gamePath, report) {
+    const storedStat = fs.statSync(storedPath)
 
-        if (!game) {
-            console.log('')
-            break
+    if (storedStat.isDirectory()) {
+        for (const entryName of fs.readdirSync(storedPath)) {
+            analyzeInstall(path.join(storedPath, entryName), path.join(gamePath, entryName), report)
+        }
+        return report
+    }
+
+    const comparison = compareFileWithBackup(storedPath, gamePath, storedStat)
+
+    if (!comparison.needsCopy) {
+        report.unchangedFiles++
+    } else if (comparison.isNew) {
+        report.newFiles++
+    } else {
+        report.changedFiles++
+        if (fs.statSync(gamePath).mtimeMs - storedStat.mtimeMs > MTIME_TOLERANCE_MS) report.newerInGame++
+    }
+
+    return report
+}
+
+async function runInstall(game) {
+    console.clear()
+    printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
+
+    // The game must already be installed (every saveBase has to exist), unless SKIP_GAME_FOLDER_CHECK is true
+    const skipFolderCheck = CONFIG.TEST_MODE || CONFIG.SKIP_GAME_FOLDER_CHECK
+    const missingBases = skipFolderCheck ? [] : game.sources.filter(source => !fs.existsSync(source.saveBase))
+
+    if (missingBases.length > 0) {
+        for (const source of missingBases) {
+            // CHANGE COLORS
+            console.log(redText(`[ERROR] Game folder not found: ${toDisplayPath(source.saveBase)}`))
+        }
+        if (!CONFIG.DEV_MODE) {
+            // CHANGE COLORS
+            await askText(dimText('\nPress enter to return to the main menu...'))
+            return
+        }
+        // CHANGE COLORS
+        console.log(yellowText('[DEV] Missing folders ignored, continuing anyway.\n'))
+    }
+
+    // CHANGE COLORS
+    console.log(yellowText('[CHECKING FILES]\n'))
+
+    const itemsToInstall = []
+    const totals = { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0 }
+    let previousSourceIndex = -1
+
+    game.items.forEach((item, index) => {
+        const { storedPath, gamePath, displayName } = getInstallPaths(game, item)
+
+        if (item.sourceIndex !== previousSourceIndex) {
+            previousSourceIndex = item.sourceIndex
+            // CHANGE COLORS
+            console.log(cyanText(toDisplayPath(gamePath.slice(0, gamePath.length - path.normalize(item.targetPath).length))))
         }
 
-        const folderExists = await checkGameFolder(game)
-        if (folderExists) {
+        const label = `    [${index + 1}] [${item.type.toUpperCase()}] ${displayName}`
+
+        if (!checkIfItemHasContent(storedPath, item.type)) {
             // CHANGE COLORS
-            const doCopy = await askYesNoKey(yellowText('Copy files to backup?'), 'y')
-            const itemsWithStatus = await checkBackupItems(game)
-            const toDelete = await askDeletePlan(itemsWithStatus, doCopy)
-
-            await executeBackup(game, itemsWithStatus, toDelete, doCopy)
-
-            // Adiciona a flag isMod do jogo aos items para o askOpenBackupFolder saber qual pasta abrir
-            itemsWithStatus.forEach(item => item._gameIsMod = game.isMod);
-
-            // Perguntas finais
-            await askOpenBackupFolder(itemsWithStatus)
-            await askOpenSourceFolder(game)
-            const doAnother = await askRunAgain()
-
-            if (!doAnother) {
-                console.log('')
-                break
-            }
-        } else {
+            console.log(redText(`${label} - NOT IN BACKUP (skip)`))
             // CHANGE COLORS
-            const tryAnother = await askYesNoKey(yellowText('Try another game?'), 'y')
-            if (!tryAnother) {
-                console.log('')
-                break
-            }
+            console.log(dimText(`        ${toDisplayPath(storedPath)}`))
+            return
+        }
+
+        let report
+        try {
+            report = analyzeInstall(storedPath, gamePath, { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0 })
+        } catch (err) {
+            // CHANGE COLORS
+            console.log(redText(`${label} - CAN'T CHECK (skip): ${err.message}`))
+            return
+        }
+
+        for (const key of Object.keys(totals)) totals[key] += report[key]
+
+        if (report.newFiles + report.changedFiles === 0) {
+            // CHANGE COLORS
+            console.log(greenText(`${label} - UP TO DATE`))
+            return
+        }
+
+        itemsToInstall.push({ type: item.type, storedPath, gamePath, displayName })
+        // CHANGE COLORS
+        console.log(yellowText(`${label} - New: ${report.newFiles} | Replace: ${report.changedFiles}`))
+    })
+
+    // CHANGE COLORS
+    console.log(dimText('\n===========================================\n'))
+    // CHANGE COLORS
+    console.log(`New: ${totals.newFiles} | Replace: ${totals.changedFiles} | Unchanged: ${totals.unchangedFiles}`)
+    if (totals.newerInGame > 0) {
+        // CHANGE COLORS
+        console.log(redText(`[WARNING] ${totals.newerInGame} file(s) to replace are NEWER in the game folder than in the backup.`))
+    }
+    console.log('')
+
+    if (itemsToInstall.length === 0) {
+        // CHANGE COLORS
+        console.log(greenText('Nothing to install.\n'))
+    } else if (await askYesNoKey(yellowText('Install to game folder? (close the game first)'), 'n')) {
+        installItems(itemsToInstall)
+    } else {
+        // CHANGE COLORS
+        console.log(dimText('Install cancelled.\n'))
+    }
+
+    await askOpenSourceFolder(game)
+}
+
+function installItems(itemsToInstall) {
+    let failedCount = 0
+    // CHANGE COLORS
+    console.log(yellowText('\n[INSTALLING...]\n'))
+
+    for (const item of itemsToInstall) {
+        // CHANGE COLORS
+        console.log(purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`))
+        // CHANGE COLORS
+        console.log(cyanText(`    From: ${toDisplayPath(item.storedPath)}`))
+        // CHANGE COLORS
+        console.log(cyanText(`    To:   ${toDisplayPath(item.gamePath)}`))
+
+        try {
+            const report = syncWithProgress(item.storedPath, item.gamePath)
+            // CHANGE COLORS
+            console.log(greenText(CONFIG.DEV_MODE ? '    [DEV] Would be installed' : '    [OK] Installed'))
+            // CHANGE COLORS
+            console.log(dimText(`    New: ${report.newFiles} | Replaced: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}\n`))
+        } catch (err) {
+            failedCount++
+            // CHANGE COLORS
+            console.log(redText(`\n    [FAILED] ${err.message}\n`))
         }
     }
+
+    if (failedCount > 0) {
+        // CHANGE COLORS
+        console.log(redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`))
+    } else {
+        // CHANGE COLORS
+        console.log(greenText('[PROCESS FINISHED]'))
+    }
+    if (CONFIG.DEV_MODE) {
+        // CHANGE COLORS
+        console.log(yellowText('[DEV MODE] Nothing was written to the disk.'))
+    }
+    console.log('')
+}
+
+async function runBackup(game) {
+    const folderExists = await checkGameFolder(game)
+    if (!folderExists) return
+
+    // CHANGE COLORS
+    const doCopy = await askYesNoKey(yellowText('Copy files to backup?'), 'y')
+    const itemsWithStatus = await checkBackupItems(game)
+    const toDelete = await askDeletePlan(itemsWithStatus, doCopy)
+
+    await executeBackup(game, itemsWithStatus, toDelete, doCopy)
+
+    // Adiciona a flag isMod do jogo aos items para o askOpenBackupFolder saber qual pasta abrir
+    itemsWithStatus.forEach(item => item._gameIsMod = game.isMod)
+
+    // Perguntas finais
+    await askOpenBackupFolder(itemsWithStatus)
+    await askOpenSourceFolder(game)
+}
+
+async function runMenuCycle() {
+    while (true) {
+        const mode = await askMainMenu()
+        if (!mode) break
+
+        const game = await askGameId(mode)
+        if (!game) continue // back to the main menu
+
+        if (mode === 'install') await runInstall(game)
+        else await runBackup(game)
+    }
+    console.log('')
 }
 
 async function main() {
     try {
-        await runBackupCycle()
+        await runMenuCycle()
     } catch (err) {
         // CHANGE COLORS
         console.error(redText(`\nErro inesperado: ${err.message}`))
