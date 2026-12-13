@@ -137,7 +137,8 @@ const CONFIG = {
     // DEV_MODE = true -> "dry run": the script runs EVERYTHING (menus, checks, comparisons, progress)
     // but never creates, changes, moves or deletes any file or folder. Missing source folders
     // don't stop the script either. Use it to test with games that are not installed on this PC.
-    DEV_MODE: true,
+    // Off by default, turn it on with: node backup_games.js --dev
+    DEV_MODE: process.argv.includes('--dev'),
 
     GITHUB_BASE_PATH: `D:/Bibliotecas/Others/GitHub/choukpop-games-saves`,
     MODS_BASE_PATH: `D:/Bibliotecas/Others/Jogos`,

@@ -161,6 +161,20 @@
             ]
         },
         {
+            "name": "Clair Obscur Expedition 33 (Save)",
+            "folderName": "Single Player Games/Story/Clair Obscur Expedition 33",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "Sandfall/Saved/SaveGames/76561198255923205" },
+                        { "type": "folder", "targetPath": "Sandfall/Saved/Config/Windows" }
+                    ]
+                }
+            ]
+        },
+        {
             "id": 99,
             "name": "Wallpaper Engine",
             "folderName": "Wallpaper Engine",
@@ -300,6 +314,21 @@
                         { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
                         // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Clair Obscur Expedition 33 (Mods / Configs)",
+            "folderName": "Clair Obscur Expedition 33",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Expedition 33",
+                    "items": [
+                        { "type": "folder", "targetPath": "Sandfall/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "Sandfall/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "Sandfall/Binaries/Win64/OptiScaler.ini", "subFolder": "MODDED/MODS" }
                     ]
                 }
             ]
