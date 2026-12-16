@@ -1,145 +1,42 @@
 /**
  * ============================================================================
- * 📖 GUIA DE USO DO DATABASE.JSON
+ * 📖 DATABASE.JSON — GUIA RÁPIDO
  * ============================================================================
- * 
- * Este script lê as configurações do ficheiro `database.json`.
- * Sempre que quiseres adicionar um jogo novo ou alterar um caminho, 
- * só precisas de editar o JSON. O código JavaScript não precisa de ser alterado!
- * 
- * Estrutura: JOGO  →  "sources" (pastas de origem)  →  "items" (pastas/ficheiros)
- * 
- * ----------------------------------------------------------------------------
- * 🔍 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO JOGO)
- * ----------------------------------------------------------------------------
- * 
- * "id":
- *   (Opcional) Se quiseres forçar um ID específico para o jogo (ex: 99 para
- *   garantir que fica no fim da lista), coloca "id". Se não colocares nada,
- *   o script gera automaticamente um ID sequencial (0, 1, 2...).
- *   O ID `0` fica normalmente com o TEST ENVIRONMENT (primeiro do JSON).
- *   Para agrupar versões do mesmo jogo usa sub-IDs: 1.1 e 1.2. O número 1
- *   fica ocupado e o jogo automático seguinte da mesma lista é o 2.
- *   A partir de 10 sub-IDs escreve como texto ("1.10"), senão 1.10 = 1.1.
- * 
- * "name": 
- *   O nome que vai aparecer no menu do terminal.
- * 
- * "folderName": 
- *   A pasta base do jogo dentro do repositório de backups (Modo Normal).
- *   Ex: "Single Player Games/Story/Hogwarts Legacy".
- * 
- * "isMod": 
- *   (Opcional) Se for `true`, o jogo inteiro é tratado como um Mod. 
- *   Ele vai para a pasta de Mods (MODS_BASE_PATH) em vez do GitHub.
- * 
- * "sources": 
- *   Uma lista (array) com as pastas de ORIGEM do jogo. Cada elemento da lista
- *   tem o seu próprio "saveBase" e a sua própria lista de "items".
- *   Podes ter 1, 2 ou 10 sources, conforme o jogo precisar. A ordem da lista
- *   é a ordem em que aparecem no terminal.
- * 
- * "categories":
- *   (Opcional, só em "mods_configs") O que o jogo tem: "mods", "configs" ou
- *   os dois (ex: ["mods", "configs"]). Aparece como etiqueta no menu.
- *   É só informativo: não muda pastas nem cópias.
+ * Estrutura: JOGO → "sources" (pastas de origem) → "items" (pastas/ficheiros)
  *
- * ----------------------------------------------------------------------------
- * 📍 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO SOURCE)
- * ----------------------------------------------------------------------------
- * 
- * "saveBase": 
- *   A pasta de origem onde estes items estão no teu PC.
- *   *Dica:* Podes usar `%USERPROFILE%` e o script substitui automaticamente.
- * 
- * "items": 
- *   Uma lista (array) com as pastas e ficheiros específicos que queres copiar
- *   a partir deste "saveBase".
- * 
- * ----------------------------------------------------------------------------
- * 📦 O QUE SIGNIFICA CADA VARIÁVEL (NÍVEL DO ITEM)
- * ----------------------------------------------------------------------------
- * 
- * "type": 
- *   Diz ao script se é uma pasta ("folder") ou um ficheiro ("file").
- * 
- * "targetPath": 
- *   O caminho da pasta/ficheiro dentro do "saveBase" do source. 
- * 
- * "subFolder": 
- *   (Opcional) Coloca o item dentro de uma subpasta específica 
- *   (ex: "MODS", "CONFIGS"). Útil para separar saves de configs.
- * 
- * "isMod": 
- *   (Opcional) Usado APENAS neste item. Sobrepõe o "isMod" do jogo. 
- *   Se for `true`, este item vai para a pasta de Mods, mesmo que o jogo 
- *   principal seja um save normal.
- * 
- * "displayName": 
- *   (Opcional) Nome bonito mostrado SÓ na consola (ex: "Back Door Connection"
- *   em vez de "BackDoorConnection-1694287894"). NUNCA altera pastas, cópias
- *   ou deletes. Se não existir, aparece o nome real da pasta/ficheiro.
- * 
- * ----------------------------------------------------------------------------
- * 💡 EXEMPLO PRÁTICO: O JOGO "VALHEIM" (TODOS OS CENÁRIOS)
- * ----------------------------------------------------------------------------
- * 
- * Este exemplo mostra como lidar com saves normais e configs de mods
- * (duas origens diferentes) num só ID.
- * 
- * {
- *     "id": 9,
- *     "name": "Valheim",
- *     "folderName": "Single Player Games/Survival/Valheim", // Destino padrão (Saves)
- *     "isMod": false, // O jogo principal é um save normal
- *     
- *     "sources": [
- *         // SOURCE 1: os saves (vão para a pasta de saves padrão)
- *         {
- *             "saveBase": "C:/Users/ChouKpop/AppData/LocalLow",
- *             "items": [
- *                 { "type": "folder", "targetPath": "IronGate/Valheim/characters_local" },
- *                 { "type": "folder", "targetPath": "IronGate/Valheim/worlds_local", "displayName": "Worlds" }
- *             ]
- *         },
- *         
- *         // SOURCE 2: origem diferente + destino de Mod + subpasta
- *         {
- *             "saveBase": "C:/Users/ChouKpop/AppData/Roaming/r2modmanPlus-local/Valheim/profiles/Modpack ChouKpop/BepInEx",
- *             "items": [
- *                 // "isMod": true força este item a ir para a pasta de Mods
- *                 // "subFolder": dentro da pasta do jogo, coloca numa subpasta CONFIGS
- *                 { "type": "folder", "targetPath": "config", "isMod": true, "subFolder": "CONFIGS" }
- *             ]
- *         }
- *     ]
- * }
- * 
- * ----------------------------------------------------------------------------
- * 🗂️  CATEGORIAS DO DATABASE
- * ----------------------------------------------------------------------------
+ * MODO DE MENU (CONFIG.MENU_MODE):
+ *   'arrows' → setas ↑↓ + Enter (default; ordem = ordem do JSON)
+ *   'ids'    → escrever o ID do jogo
+ *   'both'   → setas + escrever o ID a qualquer momento
  *
- * O database.json tem duas listas:
+ * JOGO:
+ *   id               (opcional) ID fixo. Em 'arrows' é ignorado para ordem.
+ *   name             nome mostrado no menu
+ *   folderName       pasta base dentro do repositório de backups
+ *   isMod            (opcional) jogo inteiro vai para MODS_BASE_PATH
+ *   lastWorkingPatch (opcional, texto) ex: "1.7.3" → mostra [PATCH 1.7.3]
+ *   sources          lista de { saveBase, items }
+ *   categories       (opcional, só mods_configs) "mods" e/ou "configs"
  *
- * "games":
- *   Saves normais dos jogos.
+ * SOURCE:
+ *   saveBase  pasta de origem (%USERPROFILE% é substituído)
+ *   items     lista de { type, targetPath, subFolder?, isMod?, displayName? }
  *
- * "mods_configs":
- *   Jogos que são apenas mods/configs (ex: "Palworld Mods").
- *   Têm o seu próprio menu (e o de instalação), com IDs independentes
- *   da lista "games" (os automáticos começam em 1).
+ * ITEM:
+ *   type         "folder" | "file"
+ *   targetPath   caminho dentro do saveBase
+ *   subFolder    (opcional) subpasta no destino (ex: "MODS", "CONFIGS")
+ *   isMod        (opcional) sobrepõe o isMod do jogo
+ *   displayName  (opcional) nome bonito só na consola
  *
- * Um jogo pode estar em "games" (o save) e outro objeto com o mesmo nome
- * em "mods_configs" (os mods desse jogo) — como o Palworld.
+ * LISTAS DO DATABASE: "games" (saves) e "mods_configs" (mods/configs).
  *
- * ----------------------------------------------------------------------------
- * 📥 INSTALAR MODS / CONFIGS (opção 3 do menu)
- * ----------------------------------------------------------------------------
+ * NAVEGAÇÃO (modos 'arrows' e 'both'):
+ *   ↑/↓ mover | Home/End | Enter escolher | Esc/Backspace voltar | Ctrl+C sair
+ *   No modo 'both' podes escrever o ID directamente (ex: "1.1" ou "1,1").
  *
- * Usa as mesmas entradas de "mods_configs", no sentido inverso:
- *   MODS_BASE_PATH/folderName/subFolder/targetPath  →  saveBase/targetPath
- *
- * Só copia o que é novo ou diferente. NUNCA apaga nada na pasta do jogo.
+ * INSTALL (opção 3): MODS_BASE_PATH/folderName/subFolder/targetPath → saveBase/targetPath
+ * Só copia o que é novo/diferente. Nunca apaga nada na pasta do jogo.
  */
 
 'use strict'
@@ -156,6 +53,8 @@ const CONFIG = {
     // don't stop the script either. Use it to test with games that are not installed on this PC.
     // Off by default, turn it on with: node backup_games.js --dev
     DEV_MODE: process.argv.includes('--dev'),
+
+    MENU_MODE: 'arrows',
 
     GITHUB_BASE_PATH: `D:/Bibliotecas/Others/GitHub/choukpop-games-saves`,
     MODS_BASE_PATH: `D:/Bibliotecas/Others/Jogos`,
@@ -189,15 +88,12 @@ const yellowText = text => c('#ffeb3b', text)
 // CHANGE COLORS
 const purpleText = text => c('#9c27b0', text)
 
-// Allows comments (// and /* */) and trailing commas in database.json (JSONC).
-// It is string-aware, so "C:/path" or "http://..." inside strings are never touched.
-// Comments and trailing commas are replaced by spaces, so error line numbers stay correct.
 function parseJsonWithComments(text) {
     const outputChars = []
     let insideString = false
     let index = 0
 
-    if (text.charCodeAt(0) === 0xFEFF) index++ // skip BOM
+    if (text.charCodeAt(0) === 0xFEFF) index++
 
     while (index < text.length) {
         const currentChar = text[index]
@@ -222,7 +118,6 @@ function parseJsonWithComments(text) {
             continue
         }
 
-        // Line comment: blank everything until the end of the line
         if (currentChar === '/' && nextChar === '/') {
             while (index < text.length && text[index] !== '\n' && text[index] !== '\r') {
                 outputChars.push(' ')
@@ -231,7 +126,6 @@ function parseJsonWithComments(text) {
             continue
         }
 
-        // Block comment: blank everything (keeping line breaks) until */
         if (currentChar === '/' && nextChar === '*') {
             const endIndex = text.indexOf('*/', index + 2)
             const commentEnd = endIndex === -1 ? text.length : endIndex + 2
@@ -243,7 +137,6 @@ function parseJsonWithComments(text) {
             continue
         }
 
-        // Trailing comma: remove the last comma before a closing } or ]
         if (currentChar === '}' || currentChar === ']') {
             let lookBackIndex = outputChars.length - 1
             while (lookBackIndex >= 0 && /\s/.test(outputChars[lookBackIndex])) lookBackIndex--
@@ -270,7 +163,6 @@ function resolveSaveBase(saveBase) {
     return saveBase.replace('%USERPROFILE%', process.env.USERPROFILE)
 }
 
-// Tags shown in the menu, each one always in its own column
 const CATEGORY_TAGS = [
     // CHANGE COLORS
     { key: 'mods', label: '[MODS]', color: purpleText },
@@ -284,10 +176,6 @@ function formatCategoryTags(game) {
         .join(' ')
 }
 
-// Validates one game and builds:
-//  - game.sources: the sources with the resolved saveBase
-//  - game.items:   all items of all sources in one flat list (same order as the JSON),
-//                  each one knowing its own source (sourceSaveBase / sourceIndex)
 function normalizeGame(game) {
     const gameLabel = `Game "${game.name}"`
 
@@ -322,11 +210,14 @@ function normalizeGame(game) {
         })
     })
 
-    // "categories" accepts a string or an array; it is always stored as an array
     const categories = [].concat(game.categories || []).map(category => String(category).toLowerCase())
     const unknownCategory = categories.find(category => !CATEGORY_TAGS.some(tag => tag.key === category))
     if (unknownCategory !== undefined) {
         failDatabase(`${gameLabel}: unknown category "${unknownCategory}". Use "mods" and/or "configs".`)
+    }
+
+    if (game.lastWorkingPatch !== undefined && (typeof game.lastWorkingPatch !== 'string' || game.lastWorkingPatch.trim() === '')) {
+        failDatabase(`${gameLabel}: "lastWorkingPatch" must be a text with quotes, like "1.7.3".`)
     }
 
     return { ...game, categories, sources, items }
@@ -335,9 +226,8 @@ function normalizeGame(game) {
 const database = (() => {
     const gamesList = (parsedDb.games || []).map(g => normalizeGame({ ...g, _category: 'games' }))
     const modsList = (parsedDb.mods_configs || []).map(g => normalizeGame({ ...g, _category: 'mods_configs' }))
-    // Each list has its own ids: custom ids are kept, the others are generated inside that list
+
     const assignIds = (list, firstAutoId) => {
-        // 1.1 and 1.2 both reserve the number 1
         const reservedIds = new Set(
             list.filter(game => game.id !== undefined).map(game => Math.trunc(Number(game.id)))
         )
@@ -354,7 +244,6 @@ const database = (() => {
     return [...assignIds(gamesList, 0), ...assignIds(modsList, 1)]
 })()
 
-// Always used right after a title: an empty line, then the banner (nothing is printed if DEV_MODE is off)
 function printDevBanner() {
     if (!CONFIG.DEV_MODE) return
     console.log('')
@@ -434,7 +323,6 @@ function checkIfItemHasContent(itemPath, itemType) {
     }
 }
 
-// Path as shown in the console: Windows style (backslashes), never used to touch the disk
 function toDisplayPath(somePath) {
     return path.normalize(somePath).replace(/\//g, '\\')
 }
@@ -442,7 +330,6 @@ function toDisplayPath(somePath) {
 function getItemPaths(game, item) {
     const sourcePath = path.resolve(item.sourceSaveBase, item.targetPath)
     const itemName = path.basename(sourcePath)
-    // Console-only name (optional "displayName" of the item). NEVER used for paths, copy or delete.
     const displayName = item.displayName || itemName
 
     const isModItem = item.isMod !== undefined ? item.isMod : game.isMod
@@ -474,7 +361,6 @@ function printMainTitle(subtitle) {
     console.log(purpleText('              GAMES MANAGER'))
     // CHANGE COLORS
     console.log(dimText('==========================================='))
-    // DEV banner below the title, same layout as in printSectionTitle
     printDevBanner()
     console.log('')
 
@@ -485,15 +371,154 @@ function printMainTitle(subtitle) {
     }
 }
 
-// Subtitle shown in each submenu
 const MENU_SUBTITLES = {
     saves: 'Backup Games',
     mods: 'Backup Mods / Configs',
     install: 'Install Mods / Configs'
 }
 
-// Returns 'saves', 'mods', 'install' or null (exit)
-async function askMainMenu() {
+const KEYS_UP = ['\x1b[A', '\x1bOA']
+const KEYS_DOWN = ['\x1b[B', '\x1bOB']
+const KEYS_FIRST = ['\x1b[H', '\x1bOH', '\x1b[1~']
+const KEYS_LAST = ['\x1b[F', '\x1bOF', '\x1b[4~']
+const KEYS_ENTER = ['\r', '\n']
+const KEYS_BACK = ['\x1b', '\x7f', '\b']
+const KEY_PATTERN = /\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|[\s\S]/g
+const SCREEN_ROWS_RESERVED = 14
+
+const HIDE_CURSOR = '\x1b[?25l'
+const SHOW_CURSOR = '\x1b[?25h'
+
+function askChoiceWithArrows({ drawScreen, options, renderOption, hintText, getId }) {
+    return new Promise(resolve => {
+        let selectedIndex = 0
+        let firstVisibleIndex = 0
+        let typedBuffer = ''
+        let typedBufferTimer = null
+
+        const drawEverything = () => {
+            const maxVisibleOptions = Math.max(5, (process.stdout.rows || 30) - SCREEN_ROWS_RESERVED)
+
+            if (selectedIndex < firstVisibleIndex) firstVisibleIndex = selectedIndex
+            if (selectedIndex >= firstVisibleIndex + maxVisibleOptions) firstVisibleIndex = selectedIndex - maxVisibleOptions + 1
+            const endVisibleIndex = Math.min(options.length, firstVisibleIndex + maxVisibleOptions)
+
+            drawScreen()
+
+            if (firstVisibleIndex > 0) {
+                // CHANGE COLORS
+                console.log(dimText(`  ... ${firstVisibleIndex} more above`))
+            }
+            for (let optionIndex = firstVisibleIndex; optionIndex < endVisibleIndex; optionIndex++) {
+                console.log(renderOption(options[optionIndex], optionIndex === selectedIndex, typedBuffer))
+            }
+            if (endVisibleIndex < options.length) {
+                // CHANGE COLORS
+                console.log(dimText(`  ... ${options.length - endVisibleIndex} more below`))
+            }
+
+            console.log('')
+            console.log(hintText)
+        }
+
+        const finish = chosenOption => {
+            process.stdin.removeListener('data', onKeyPress)
+            process.stdin.setRawMode(false)
+            process.stdin.pause()
+            process.stdout.write(SHOW_CURSOR)
+            resolve(chosenOption)
+        }
+
+        const resetTypedBuffer = () => {
+            typedBuffer = ''
+            if (typedBufferTimer) { clearTimeout(typedBufferTimer); typedBufferTimer = null }
+        }
+
+        const onKeyPress = receivedText => {
+            for (const keyText of receivedText.match(KEY_PATTERN)) {
+                if (keyText === '\x03') {
+                    process.stdout.write(SHOW_CURSOR + '\n')
+                    process.exit(130)
+                }
+
+                if (KEYS_UP.includes(keyText)) {
+                    selectedIndex = (selectedIndex - 1 + options.length) % options.length
+                    resetTypedBuffer()
+                    drawEverything()
+                } else if (KEYS_DOWN.includes(keyText)) {
+                    selectedIndex = (selectedIndex + 1) % options.length
+                    resetTypedBuffer()
+                    drawEverything()
+                } else if (KEYS_FIRST.includes(keyText)) {
+                    selectedIndex = 0
+                    resetTypedBuffer()
+                    drawEverything()
+                } else if (KEYS_LAST.includes(keyText)) {
+                    selectedIndex = options.length - 1
+                    resetTypedBuffer()
+                    drawEverything()
+                } else if (KEYS_ENTER.includes(keyText)) {
+                    finish(options[selectedIndex])
+                    return
+                } else if (KEYS_BACK.includes(keyText)) {
+                    if (CONFIG.MENU_MODE === 'both' && typedBuffer) {
+                        typedBuffer = typedBuffer.slice(0, -1)
+                        drawEverything()
+                    } else {
+                        finish(null)
+                        return
+                    }
+                } else if (CONFIG.MENU_MODE === 'both' && getId && /^[\d.,a-zA-Z]$/.test(keyText)) {
+                    typedBuffer += keyText
+                    const normalized = typedBuffer.replace(',', '.')
+                    const match = options.find(option => String(getId(option)) === normalized)
+                    if (match) {
+                        resetTypedBuffer()
+                        finish(match)
+                        return
+                    }
+                    if (typedBufferTimer) clearTimeout(typedBufferTimer)
+                    typedBufferTimer = setTimeout(() => { typedBuffer = ''; drawEverything() }, 1000)
+                    drawEverything()
+                }
+            }
+        }
+
+        process.stdout.write(HIDE_CURSOR)
+        drawEverything()
+
+        process.stdin.setRawMode(true)
+        process.stdin.setEncoding('utf8')
+        process.stdin.resume()
+        process.stdin.on('data', onKeyPress)
+    })
+}
+
+async function askMainMenuArrows() {
+    const options = [
+        { mode: 'saves', label: 'Save Backups' },
+        { mode: 'mods', label: 'Mods / Configs' },
+        { mode: 'install', label: 'Install Mods / Configs' }
+    ]
+
+    const drawScreen = () => {
+        console.clear()
+        printMainTitle()
+    }
+
+    const renderOption = (option, isSelected) => {
+        // CHANGE COLORS
+        return isSelected ? `${cyanText('>')} ${cyanText(option.label)}` : `  ${option.label}`
+    }
+
+    // CHANGE COLORS
+    const hintText = yellowText('Choose an option') + '\n' + dimText('Up/Down = move | Enter = select | Esc = exit')
+
+    const chosenOption = await askChoiceWithArrows({ drawScreen, options, renderOption, hintText })
+    return chosenOption ? chosenOption.mode : null
+}
+
+async function askMainMenuIds() {
     let errorMessage = ''
 
     while (true) {
@@ -520,15 +545,27 @@ async function askMainMenu() {
     }
 }
 
-// mode = 'saves' (games), 'mods' or 'install' (both list mods/configs). Returns null to go back.
-async function askGameId(mode) {
+function askMainMenu() {
+    if (CONFIG.MENU_MODE === 'ids') return askMainMenuIds()
+    return askMainMenuArrows()
+}
+
+function getPatchLabel(game) {
+    return game.lastWorkingPatch ? `[PATCH ${game.lastWorkingPatch.trim()}]` : ''
+}
+
+function getListForMode(mode) {
+    const category = mode === 'saves' ? 'games' : 'mods_configs'
+    return database.filter(game => game._category === category)
+}
+
+async function askGameIds(mode) {
     const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
     const paddingWidth = Math.max(maxNameLength + 2, 25)
-    const category = mode === 'saves' ? 'games' : 'mods_configs'
     const sectionTitle = mode === 'saves' ? 'GAMES' : 'MODS / CONFIGS'
-    const list = database
-        .filter(game => game._category === category)
+    const list = getListForMode(mode)
         .sort((first, second) => String(first.id).localeCompare(String(second.id), undefined, { numeric: true }))
+    const patchColumnWidth = list.reduce((max, game) => Math.max(max, getPatchLabel(game).length), 0)
     let errorMessage = ''
 
     while (true) {
@@ -542,10 +579,15 @@ async function askGameId(mode) {
             const itemCount = game.items.length
             const itemText = itemCount === 1 ? '1 item' : `${itemCount} items`
             const paddedName = game.name.padEnd(paddingWidth, ' ')
-            const tags = category === 'mods_configs' ? `${formatCategoryTags(game)}   ` : ''
+            const categoryTags = game._category === 'mods_configs' ? formatCategoryTags(game) : ''
+            const patchLabel = getPatchLabel(game)
+            // CHANGE COLORS
+            const patchColumn = patchColumnWidth > 0 ? ` ${greenText(patchLabel)}${' '.repeat(patchColumnWidth - patchLabel.length)}` : ''
+            const tags = categoryTags + patchColumn
+            const tagsWithSpacing = tags === '' ? '' : `${tags}   `
 
             // CHANGE COLORS
-            console.log(`${cyanText(game.id.toString().padEnd(3))} ${paddedName} ${tags}${dimText(`(${itemText})`)}`)
+            console.log(`${cyanText(game.id.toString().padEnd(3))} ${paddedName} ${tagsWithSpacing}${dimText(`(${itemText})`)}`)
         })
         console.log('')
 
@@ -558,13 +600,91 @@ async function askGameId(mode) {
 
         if (!gameIdText) return null
 
-        // "1,1" is accepted as "1.1"
         const typedId = gameIdText.replace(',', '.')
-
         const game = list.find(entry => String(entry.id) === typedId)
         if (game) return game
         errorMessage = `Invalid ID: ${gameIdText}`
     }
+}
+
+async function askGameArrows(mode) {
+    const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
+    const paddingWidth = Math.max(maxNameLength + 2, 25)
+    const sectionTitle = mode === 'saves' ? 'GAMES' : 'MODS / CONFIGS'
+    const actionText = mode === 'install' ? 'install' : 'back up'
+    const list = getListForMode(mode)
+    const patchColumnWidth = list.reduce((max, game) => Math.max(max, getPatchLabel(game).length), 0)
+    const showIds = CONFIG.MENU_MODE === 'both'
+    const idColumnWidth = showIds
+        ? list.reduce((max, game) => Math.max(max, String(game.id).length), 0) + 1
+        : 0
+
+    const drawScreen = () => {
+        console.clear()
+        // CHANGE COLORS
+        printMainTitle(purpleText(MENU_SUBTITLES[mode]))
+        // CHANGE COLORS
+        console.log(yellowText(`[${sectionTitle}]`))
+    }
+
+    if (list.length === 0) {
+        drawScreen()
+        // CHANGE COLORS
+        console.log(dimText('No games in this list.'))
+        // CHANGE COLORS
+        await askText(dimText('\nPress enter to go back...'))
+        return null
+    }
+
+    const renderGame = (game, isSelected, typedBuffer) => {
+        const itemCount = game.items.length
+        const itemText = itemCount === 1 ? '1 item' : `${itemCount} items`
+        const paddedName = game.name.padEnd(paddingWidth, ' ')
+        const categoryTags = game._category === 'mods_configs' ? formatCategoryTags(game) : ''
+        const patchLabel = getPatchLabel(game)
+        // CHANGE COLORS
+        const patchColumn = patchColumnWidth > 0 ? ` ${greenText(patchLabel)}${' '.repeat(patchColumnWidth - patchLabel.length)}` : ''
+        const tags = categoryTags + patchColumn
+        const tagsWithSpacing = tags === '' ? '' : `${tags}   `
+
+        // CHANGE COLORS
+        const pointerText = isSelected ? cyanText('>') : ' '
+        // CHANGE COLORS
+        const nameText = isSelected ? cyanText(paddedName) : paddedName
+
+        let idText = ''
+        if (showIds) {
+            const idString = String(game.id)
+            const normalized = typedBuffer.replace(',', '.')
+            const isMatch = normalized && idString.startsWith(normalized)
+            // CHANGE COLORS
+            const coloredId = isMatch ? yellowText(idString) : dimText(idString)
+            idText = coloredId + ' '.repeat(idColumnWidth - idString.length)
+        }
+
+        // CHANGE COLORS
+        return `${idText}${pointerText} ${nameText} ${tagsWithSpacing}${dimText(`(${itemText})`)}`
+    }
+
+    const hintLines = [
+        // CHANGE COLORS
+        yellowText(`Choose the game to ${actionText}`),
+        // CHANGE COLORS
+        dimText('Up/Down = move | Enter = select | Esc = back' + (showIds ? ' | Type an ID to jump' : ''))
+    ]
+
+    return askChoiceWithArrows({
+        drawScreen,
+        options: list,
+        renderOption: renderGame,
+        hintText: hintLines.join('\n'),
+        getId: game => game.id
+    })
+}
+
+function askGame(mode) {
+    if (CONFIG.MENU_MODE === 'ids') return askGameIds(mode)
+    return askGameArrows(mode)
 }
 
 async function checkGameFolder(game) {
@@ -578,7 +698,6 @@ async function checkGameFolder(game) {
     let previousSourceIndex = -1
 
     for (const item of game.items) {
-        // Each source (saveBase) is printed once, as a header, with its items indented below it
         if (item.sourceIndex !== previousSourceIndex) {
             previousSourceIndex = item.sourceIndex
             // CHANGE COLORS
@@ -635,7 +754,6 @@ async function checkBackupItems(game) {
 
         itemsWithStatus.push({ ...item, sourcePath, destPath, itemName, displayName, exists })
 
-        // Each backup destination folder is printed once, as a header, with its items indented below it
         if (repoBase !== previousRepoBase) {
             previousRepoBase = repoBase
             // CHANGE COLORS
@@ -711,11 +829,6 @@ async function askDeletePlan(itemsWithStatus, doCopy) {
     return toDelete
 }
 
-
-
-
-
-
 function countFiles(dir) {
     let count = 0;
     try {
@@ -755,10 +868,6 @@ function clearProgressLine() {
     process.stdout.write('\r\x1b[K')
 }
 
-// ----------------------------------------------------------------------------
-// DISK WRITES: these are the ONLY functions that create, change or delete files/folders.
-// In DEV_MODE they do nothing, everything else in the script still runs for real.
-// ----------------------------------------------------------------------------
 function makeDirectory(dirPath) {
     if (CONFIG.DEV_MODE) return
     fs.mkdirSync(dirPath, { recursive: true })
@@ -767,7 +876,6 @@ function makeDirectory(dirPath) {
 function copyFileKeepingDate(sourcePath, destPath, sourceStat) {
     if (CONFIG.DEV_MODE) return
     fs.copyFileSync(sourcePath, destPath)
-    // Keep the original mtime, so the next ADD run can trust it
     fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
 }
 
@@ -807,7 +915,6 @@ function copyWithProgress(source, dest) {
     return copiedFiles
 }
 
-// SHA-256 by chunks (sync), never loads the whole file into memory
 function hashFile(filePath) {
     const hash = crypto.createHash('sha256')
     const chunkBuffer = Buffer.allocUnsafe(HASH_CHUNK_SIZE)
@@ -825,7 +932,6 @@ function hashFile(filePath) {
     return hash.digest('hex')
 }
 
-// Layers: 1) missing  2) size  3) mtime  4) hash (only if size is equal but mtime differs)
 function compareFileWithBackup(sourcePath, destPath, sourceStat, onHashStart) {
     if (!fs.existsSync(destPath)) {
         return { needsCopy: true, isNew: true, verifiedByHash: false }
@@ -846,7 +952,6 @@ function compareFileWithBackup(sourcePath, destPath, sourceStat, onHashStart) {
     return { needsCopy: !isSameContent, isNew: false, verifiedByHash: isSameContent }
 }
 
-// Copies only what is new or changed. Never deletes anything from the backup.
 function syncWithProgress(source, dest) {
     const totalFiles = fs.statSync(source).isDirectory() ? countFiles(source) : 1
     const printProgress = createProgressPrinter(totalFiles)
@@ -864,7 +969,6 @@ function syncWithProgress(source, dest) {
                 syncRecursive(path.join(sourcePath, entryName), path.join(destPath, entryName))
             }
 
-            // (in DEV_MODE the backup folder may not exist, because nothing is created)
             if (fs.existsSync(destPath)) {
                 const sourceEntrySet = new Set(sourceEntries)
                 for (const backupEntryName of fs.readdirSync(destPath)) {
@@ -889,7 +993,6 @@ function syncWithProgress(source, dest) {
         } else {
             report.unchangedFiles++
             if (comparison.verifiedByHash) {
-                // Same content, only the date differed: align it so the hash is not needed next time
                 alignFileDate(destPath, sourceStat)
                 report.verifiedByHash++
             }
@@ -912,7 +1015,7 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
     // CHANGE COLORS
     console.log(yellowText('[SUMMARY]'))
     // CHANGE COLORS
-    console.log(purpleText(`- Game ID: ${game.name}`))
+    console.log(purpleText(`- Game: ${game.name}`))
     // CHANGE COLORS
     console.log(cyanText(`- Copy: ${doCopy ? 'Yes' : 'No'}`))
 
@@ -958,7 +1061,6 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
         // CHANGE COLORS
         console.log(yellowText('[COPYING...]\n'))
         for (const item of itemsWithStatus) {
-            // AQUI ESTÁ A CORREÇÃO: Se for KEEP, ignora a cópia deste item!
             if (item.action === 'KEEP') {
                 // CHANGE COLORS
                 console.log(dimText(`[${item.displayName}] Skipped (KEEP)\n`))
@@ -1037,7 +1139,6 @@ async function askOpenSourceFolder(game) {
     // CHANGE COLORS
     const openSource = await askYesNoKey(yellowText('Open save/mod/config folder?'), 'n')
     if (openSource) {
-        // One Explorer window per source (saveBase) of the game
         for (const source of game.sources) {
             if (fs.existsSync(source.saveBase)) {
                 const windowsPath = source.saveBase.replace(/\//g, '\\');
@@ -1050,10 +1151,6 @@ async function askOpenSourceFolder(game) {
     }
 }
 
-// ----------------------------------------------------------------------------
-// INSTALL MODS / CONFIGS: stored files (MODS_BASE_PATH) -> game folder
-// Uses syncWithProgress, so it only copies new/changed files and never deletes.
-// ----------------------------------------------------------------------------
 function getInstallPaths(game, item) {
     const { sourcePath, destPath, displayName } = getItemPaths(game, item)
     let gamePath = sourcePath
@@ -1066,7 +1163,6 @@ function getInstallPaths(game, item) {
     return { storedPath: destPath, gamePath, displayName }
 }
 
-// Read only: counts what an install would do, without writing anything
 function analyzeInstall(storedPath, gamePath, report) {
     const storedStat = fs.statSync(storedPath)
 
@@ -1095,7 +1191,6 @@ async function runInstall(game) {
     console.clear()
     printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
 
-    // The game must already be installed (every saveBase has to exist), unless SKIP_GAME_FOLDER_CHECK is true
     const skipFolderCheck = CONFIG.TEST_MODE || CONFIG.SKIP_GAME_FOLDER_CHECK
     const missingBases = skipFolderCheck ? [] : game.sources.filter(source => !fs.existsSync(source.saveBase))
 
@@ -1235,10 +1330,8 @@ async function runBackup(game) {
 
     await executeBackup(game, itemsWithStatus, toDelete, doCopy)
 
-    // Adiciona a flag isMod do jogo aos items para o askOpenBackupFolder saber qual pasta abrir
     itemsWithStatus.forEach(item => item._gameIsMod = game.isMod)
 
-    // Perguntas finais
     await askOpenBackupFolder(itemsWithStatus)
     await askOpenSourceFolder(game)
 }
@@ -1248,8 +1341,8 @@ async function runMenuCycle() {
         const mode = await askMainMenu()
         if (!mode) break
 
-        const game = await askGameId(mode)
-        if (!game) continue // back to the main menu
+        const game = await askGame(mode)
+        if (!game) continue
 
         if (mode === 'install') await runInstall(game)
         else await runBackup(game)
@@ -1267,5 +1360,9 @@ async function main() {
         process.exit(1)
     }
 }
+
+process.on('exit', () => {
+    if (process.stdout.isTTY) process.stdout.write(SHOW_CURSOR)
+})
 
 main()

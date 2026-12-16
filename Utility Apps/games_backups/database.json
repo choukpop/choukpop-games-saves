@@ -260,6 +260,7 @@
             "categories": ["mods", "configs"],
             "folderName": "Palworld",
             "isMod": true,
+            "lastWorkingPatch": "1.0",
             "sources": [
                 {
                     "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
@@ -298,6 +299,7 @@
             "categories": ["mods"],
             "folderName": "Abiotic Factor",
             "isMod": true,
+            "lastWorkingPatch": "1.6",
             "sources": [
                 {
                     "saveBase": "E:/Programas/Steam/steamapps/common/AbioticFactor",
@@ -321,6 +323,29 @@
                         { "type": "folder", "targetPath": "Sandfall/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
                         { "type": "folder", "targetPath": "Sandfall/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "Sandfall/Binaries/Win64/OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Supermarket Simulator",
+            "categories": ["mods", "configs"],
+            "folderName": "Supermarket Simulator",
+            "isMod": true,
+            "lastWorkingPatch": "1.7.3",
+            "sources": [
+                {
+                    "saveBase": "D:/SteamLibrary/steamapps/common/Supermarket Simulator",
+                    "items": [
+                        { "type": "folder", "targetPath": "BepInEx/config", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "BepInEx/core", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "BepInEx/patchers", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "BepInEx/plugins", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "BepInEx/unity-libs", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "dotnet", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": ".doorstop_version", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "doorstop_config.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "winhttp.dll", "subFolder": "MODDED/MODS" }
                     ]
                 }
             ]
