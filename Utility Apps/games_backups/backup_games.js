@@ -15,17 +15,21 @@
  *   folderName       pasta base dentro do repositório de backups
  *   isMod            (opcional) jogo inteiro vai para MODS_BASE_PATH
  *   lastWorkingPatch (opcional, texto) ex: "1.7.3" → mostra [PATCH 1.7.3]
- *   sources          lista de { saveBase, items }
+ *   sources          lista de { saveBase, backupFolder?, items }
  *   categories       (opcional, só mods_configs) "mods" e/ou "configs"
  *
  * SOURCE:
  *   saveBase  pasta de origem (%USERPROFILE% é substituído)
+ *   backupFolder  (opcional) pasta extra no destino do backup, entre o subFolder e o targetPath.
+ *                 Serve para separar origens diferentes do mesmo jogo (ex: "Game" e "AppData").
+ *                 Ex: MODDED/CONFIGS/Game/FactoryGame/Configs. Sem isto, fica como sempre.
  *   items     lista de { type, targetPath, subFolder?, isMod?, displayName? }
  *
  * ITEM:
  *   type         "folder" | "file"
  *   targetPath   caminho dentro do saveBase
- *   subFolder    (opcional) subpasta no destino (ex: "MODS", "CONFIGS")
+ *   subFolder    (opcional) subpasta no destino. Atalhos: "mods" → MODDED/MODS, "configs" → MODDED/CONFIGS.
+ *                Qualquer outro texto é usado como caminho (ex: "MODDED/NEW MODS").
  *   isMod        (opcional) sobrepõe o isMod do jogo
  *   displayName  (opcional) nome bonito só na consola
  *
@@ -35,7 +39,7 @@
  *   ↑/↓ mover | Home/End | Enter escolher | Esc/Backspace voltar | Ctrl+C sair
  *   No modo 'both' podes escrever o ID directamente (ex: "1.1" ou "1,1").
  *
- * INSTALL (opção 3): MODS_BASE_PATH/folderName/subFolder/targetPath → saveBase/targetPath
+ * INSTALL (opção 3): MODS_BASE_PATH/folderName/subFolder/backupFolder/targetPath → saveBase/targetPath
  * Só copia o que é novo/diferente. Nunca apaga nada na pasta do jogo.
  */
 
@@ -199,6 +203,13 @@ function normalizeGame(game) {
             failDatabase(`${sourceLabel} needs an "items" list with at least one item.`)
         }
 
+        if (source.backupFolder !== undefined) {
+            const backupFolder = source.backupFolder
+            if (typeof backupFolder !== 'string' || backupFolder.trim() === '' || path.isAbsolute(backupFolder) || backupFolder.split(/[\\/]/).includes('..')) {
+                failDatabase(`${sourceLabel}: "backupFolder" must be a folder name in quotes, like "Game" (no ".." and no full paths).`)
+            }
+        }
+
         const sourceSaveBase = resolveSaveBase(source.saveBase)
         sources.push({ ...source, saveBase: sourceSaveBase })
 
@@ -206,7 +217,7 @@ function normalizeGame(game) {
             if (item.saveBase !== undefined) {
                 failDatabase(`${sourceLabel}, item #${itemIndex + 1}: "saveBase" inside an item is no longer supported. Create another source with that "saveBase" instead.`)
             }
-            items.push({ ...item, sourceSaveBase, sourceIndex })
+            items.push({ ...item, sourceSaveBase, sourceIndex, backupFolder: source.backupFolder })
         })
     })
 
@@ -327,6 +338,18 @@ function toDisplayPath(somePath) {
     return path.normalize(somePath).replace(/\//g, '\\')
 }
 
+// "subFolder" shortcuts: write "mods" or "configs" in the database and it becomes the full folder.
+// Any other text is used exactly as written, so old values like "MODDED/MODS" keep working.
+const SUBFOLDER_SHORTCUTS = {
+    mods: 'MODDED/MODS',
+    configs: 'MODDED/CONFIGS'
+}
+
+function resolveSubFolder(subFolder) {
+    const shortcut = SUBFOLDER_SHORTCUTS[String(subFolder).trim().toLowerCase()]
+    return shortcut || subFolder
+}
+
 function getItemPaths(game, item) {
     const sourcePath = path.resolve(item.sourceSaveBase, item.targetPath)
     const itemName = path.basename(sourcePath)
@@ -346,7 +369,11 @@ function getItemPaths(game, item) {
     let repoBase = path.normalize(path.join(baseDest, gameFolder))
 
     if (item.subFolder) {
-        repoBase = path.normalize(path.join(repoBase, item.subFolder))
+        repoBase = path.normalize(path.join(repoBase, resolveSubFolder(item.subFolder)))
+    }
+
+    if (item.backupFolder) {
+        repoBase = path.normalize(path.join(repoBase, item.backupFolder))
     }
 
     const destPath = path.normalize(path.join(repoBase, item.targetPath))

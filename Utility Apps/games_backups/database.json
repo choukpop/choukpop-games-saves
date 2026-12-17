@@ -116,6 +116,20 @@
             ]
         },
         {
+            "name": "Satisfactory",
+            "folderName": "Single Player Games/Survival/Satisfactory",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "items": [
+                        { "type": "folder", "targetPath": "FactoryGame/Saved/Config/Windows" },
+                        { "type": "folder", "targetPath": "FactoryGame/Saved/SaveGames/76561198255923205" }
+                    ]
+                }
+            ]
+        },
+        {
             "name": "Hogwarts Legacy",
             "folderName": "Single Player Games/Story/Hogwarts Legacy",
             "isMod": false,
@@ -323,6 +337,28 @@
                         { "type": "folder", "targetPath": "Sandfall/Content/Paks/~mods", "subFolder": "MODDED/MODS" },
                         { "type": "folder", "targetPath": "Sandfall/Content/Paks/LogicMods", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "Sandfall/Binaries/Win64/OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Satisfactory",
+            "categories": ["configs"],
+            "folderName": "Satisfactory",
+            "isMod": true,
+            "lastWorkingPatch": "1.2.5.3",
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/Satisfactory",
+                    "items": [
+                        { "type": "folder", "targetPath": "FactoryGame/Configs", "subFolder": "MODDED/CONFIGS" }
+                    ]
+                },
+                {
+                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
+                    "backupFolder": "AppData",
+                    "items": [
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit.json", "subFolder": "MODDED/CONFIGS" }
                     ]
                 }
             ]
