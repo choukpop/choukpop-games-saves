@@ -1,23 +1,6 @@
 {
     "games": [
         {
-            "id": 0,
-            "name": "TEST ENVIRONMENT",
-            "folderName": "Backup Test",
-            "isMod": false,
-            "sources": [
-                {
-                    "saveBase": "%USERPROFILE%/Desktop",
-                    "items": [
-                        { "type": "folder", "targetPath": "save game" },
-                        { "type": "folder", "targetPath": "config game" },
-                        { "type": "folder", "targetPath": "removed game" },
-                        { "type": "file", "targetPath": "config.json" }
-                    ]
-                }
-            ]
-        },
-        {
             "name": "Stellar Blade",
             "folderName": "Single Player Games/Story/Stellar Blade",
             "isMod": false,

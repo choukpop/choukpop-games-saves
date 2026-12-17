@@ -39,8 +39,25 @@
  *   ↑/↓ mover | Home/End | Enter escolher | Esc/Backspace voltar | Ctrl+C sair
  *   No modo 'both' podes escrever o ID directamente (ex: "1.1" ou "1,1").
  *
- * INSTALL (opção 3): MODS_BASE_PATH/folderName/subFolder/backupFolder/targetPath → saveBase/targetPath
+ * MENU PRINCIPAL:
+ *   Test Environment        abre este mesmo menu (sem esta opção) em ambiente de teste. Esc = voltar
+ *   Save Backups            pasta do jogo → GITHUB_BASE_PATH
+ *   Install Save Backups    GITHUB_BASE_PATH → pastas dos saves do jogo
+ *   Mods / Configs          pasta do jogo → MODS_BASE_PATH
+ *   Install Mods / Configs  MODS_BASE_PATH → pasta do jogo
+ *
+ * INSTALL: BASE/folderName/subFolder/backupFolder/targetPath → saveBase/targetPath
+ *   (BASE = GITHUB_BASE_PATH nos saves, MODS_BASE_PATH nos mods/configs)
  * Só copia o que é novo/diferente. Nunca apaga nada na pasta do jogo.
+ *
+ * TEST ENVIRONMENT: os ficheiros oficiais só são LIDOS. Tudo o resto acontece dentro de TEST_ROOT_PATH:
+ *   backups de saves     → TEST_ROOT_PATH/saves
+ *   backups de mods      → TEST_ROOT_PATH/mods_configs
+ *   installs (saves/mods)→ TEST_ROOT_PATH/game_mirror/<disco>_drive/... (cópia do caminho real do jogo,
+ *                          ex: C:/Users/X/AppData/Local/... → game_mirror/C_drive/Users/X/AppData/Local/...)
+ *                          Nunca escreve nas pastas reais dos jogos.
+ *   Ordem para testar um install: primeiro faz o backup no Test Environment, depois o install.
+ *   Última opção do menu de teste: apaga a pasta TEST_ROOT_PATH inteira (pede confirmação).
  */
 
 'use strict'
@@ -62,13 +79,40 @@ const CONFIG = {
 
     GITHUB_BASE_PATH: `D:/Bibliotecas/Others/GitHub/choukpop-games-saves`,
     MODS_BASE_PATH: `D:/Bibliotecas/Others/Jogos`,
-    TEST_MODE: false,
     // true = "Install" doesn't check if the game folder exists: it creates the missing folders and copies the files
     SKIP_GAME_FOLDER_CHECK: false,
-    TEST_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups`,
-    TEST_MODS_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups/mods_configs`,
-    // TEST_MODE: "Install" writes here instead of the real game folders
-    TEST_INSTALL_BASE_PATH: `C:/Users/ChouKpop/Desktop/test_backups/installed`
+    // Main folder of the "Test Environment" menu option (backups and installs of the tests all stay inside it)
+    TEST_ROOT_PATH: `C:/Users/ChouKpop/Desktop/backup_test`
+}
+
+// The Test Environment is a main menu option, not a setting: it is turned on and off while the script runs.
+const appState = { isTestEnvironment: false }
+
+function getTestFolder(folderName) {
+    return path.join(CONFIG.TEST_ROOT_PATH, folderName)
+}
+
+// Test Environment: the "fake game folder" copies the real path, with the drive written as a folder.
+// C:/Users/ChouKpop/AppData/Local/... -> <TEST_ROOT_PATH>/game_mirror/C_drive/Users/ChouKpop/AppData/Local/...
+function getMirrorPath(sourceSaveBase, targetPath) {
+    const windowsPath = path.win32.resolve(sourceSaveBase, targetPath)
+    const driveMatch = windowsPath.match(/^([A-Za-z]):[\\/]*(.*)$/)
+
+    if (!driveMatch) {
+        // Network paths (\\server\share) and anything without a drive letter go into "other"
+        const otherParts = windowsPath.replace(/:/g, '_').split(/[\\/]+/).filter(Boolean)
+        return path.join(getTestFolder('game_mirror'), 'other', ...otherParts)
+    }
+
+    const driveFolder = `${driveMatch[1].toUpperCase()}_drive`
+    const pathParts = driveMatch[2].split(/[\\/]+/).filter(Boolean)
+    return path.join(getTestFolder('game_mirror'), driveFolder, ...pathParts)
+}
+
+// Where the backups live: the real folders, or the test folders when the Test Environment is on.
+function getBaseDest(isModItem) {
+    if (appState.isTestEnvironment) return getTestFolder(isModItem ? 'mods_configs' : 'saves')
+    return isModItem ? CONFIG.MODS_BASE_PATH : CONFIG.GITHUB_BASE_PATH
 }
 
 // Sync (ADD mode) settings
@@ -252,7 +296,7 @@ const database = (() => {
         return list.map(game => ({ ...game, id: game.id !== undefined ? game.id : getAutoId() }))
     }
 
-    return [...assignIds(gamesList, 0), ...assignIds(modsList, 1)]
+    return [...assignIds(gamesList, 1), ...assignIds(modsList, 1)]
 })()
 
 function printDevBanner() {
@@ -260,6 +304,15 @@ function printDevBanner() {
     console.log('')
     // CHANGE COLORS
     console.log(yellowText('[DEV MODE] Nothing is created, changed, moved or deleted.'))
+}
+
+function printTestBanner() {
+    if (!appState.isTestEnvironment) return
+    console.log('')
+    // CHANGE COLORS
+    console.log(yellowText('[TEST ENVIRONMENT] Official files are only read. Everything is written to:'))
+    // CHANGE COLORS
+    console.log(dimText(`    ${toDisplayPath(CONFIG.TEST_ROOT_PATH)}`))
 }
 
 function printSectionTitle(title) {
@@ -270,6 +323,7 @@ function printSectionTitle(title) {
     // CHANGE COLORS
     console.log(dimText('// =========================================='))
     printDevBanner()
+    printTestBanner()
     console.log('')
 }
 
@@ -357,12 +411,7 @@ function getItemPaths(game, item) {
 
     const isModItem = item.isMod !== undefined ? item.isMod : game.isMod
 
-    let baseDest;
-    if (CONFIG.TEST_MODE) {
-        baseDest = isModItem ? CONFIG.TEST_MODS_BASE_PATH : CONFIG.TEST_BASE_PATH;
-    } else {
-        baseDest = isModItem ? CONFIG.MODS_BASE_PATH : CONFIG.GITHUB_BASE_PATH;
-    }
+    const baseDest = getBaseDest(isModItem)
 
     const gameFolder = game.folderName || game.name
 
@@ -378,7 +427,7 @@ function getItemPaths(game, item) {
 
     const destPath = path.normalize(path.join(repoBase, item.targetPath))
 
-    return { sourcePath, destPath, itemName, displayName, repoBase }
+    return { sourcePath, destPath, itemName, displayName, repoBase, isModItem }
 }
 
 function printMainTitle(subtitle) {
@@ -389,6 +438,7 @@ function printMainTitle(subtitle) {
     // CHANGE COLORS
     console.log(dimText('==========================================='))
     printDevBanner()
+    printTestBanner()
     console.log('')
 
     if (subtitle) {
@@ -400,8 +450,17 @@ function printMainTitle(subtitle) {
 
 const MENU_SUBTITLES = {
     saves: 'Backup Games',
+    install_saves: 'Install Game Saves',
     mods: 'Backup Mods / Configs',
     install: 'Install Mods / Configs'
+}
+
+function isSavesMode(mode) {
+    return mode === 'saves' || mode === 'install_saves'
+}
+
+function isInstallMode(mode) {
+    return mode === 'install' || mode === 'install_saves'
 }
 
 const KEYS_UP = ['\x1b[A', '\x1bOA']
@@ -521,12 +580,27 @@ function askChoiceWithArrows({ drawScreen, options, renderOption, hintText, getI
     })
 }
 
-async function askMainMenuArrows() {
+function getMainMenuOptions() {
     const options = [
         { mode: 'saves', label: 'Save Backups' },
+        { mode: 'install_saves', label: 'Install Save Backups' },
         { mode: 'mods', label: 'Mods / Configs' },
         { mode: 'install', label: 'Install Mods / Configs' }
     ]
+
+    // Inside the Test Environment this option disappears (same menu, 4 options)
+    if (!appState.isTestEnvironment) {
+        options.unshift({ mode: 'test', label: 'Test Environment' })
+    } else {
+        options.push({ mode: 'delete_test', label: `Delete Test Folder (${path.basename(CONFIG.TEST_ROOT_PATH)})` })
+    }
+
+    return options
+}
+
+async function askMainMenuArrows() {
+    const options = getMainMenuOptions()
+    const leaveText = appState.isTestEnvironment ? 'back' : 'exit'
 
     const drawScreen = () => {
         console.clear()
@@ -534,41 +608,48 @@ async function askMainMenuArrows() {
     }
 
     const renderOption = (option, isSelected) => {
+        if (option.mode === 'test') {
+            return isSelected ? `${greenText('>')} ${greenText(option.label)}` : `  ${greenText(option.label)}`
+        }
+
+        if (option.mode === 'delete_test') {
+            return isSelected ? `${redText('>')} ${redText(option.label)}` : `  ${redText(option.label)}`
+        }
         // CHANGE COLORS
-        return isSelected ? `${cyanText('>')} ${cyanText(option.label)}` : `  ${option.label}`
+        return isSelected ? `${purpleText('>')} ${purpleText(option.label)}` : `  ${option.label}`
     }
 
     // CHANGE COLORS
-    const hintText = yellowText('Choose an option') + '\n' + dimText('Up/Down = move | Enter = select | Esc = exit')
+    const hintText = yellowText('Choose an option') + '\n' + dimText(`Up/Down = move | Enter = select | Esc = ${leaveText}`)
 
     const chosenOption = await askChoiceWithArrows({ drawScreen, options, renderOption, hintText })
     return chosenOption ? chosenOption.mode : null
 }
 
 async function askMainMenuIds() {
+    const options = getMainMenuOptions()
+    const leaveText = appState.isTestEnvironment ? 'back' : 'exit'
     let errorMessage = ''
 
     while (true) {
         console.clear()
         printMainTitle()
-        // CHANGE COLORS
-        console.log(`${cyanText('1'.padEnd(3))} Save Backups`)
-        // CHANGE COLORS
-        console.log(`${cyanText('2'.padEnd(3))} Mods / Configs`)
-        // CHANGE COLORS
-        console.log(`${cyanText('3'.padEnd(3))} Install Mods / Configs`)
+        options.forEach((option, optionIndex) => {
+            // CHANGE COLORS
+            console.log(`${cyanText(String(optionIndex + 1).padEnd(3))} ${option.label}`)
+        })
         console.log('')
         // CHANGE COLORS
         if (errorMessage) console.log(redText(errorMessage))
 
         // CHANGE COLORS
-        const option = await askText(yellowText('Option (enter = exit):') + ' ')
+        const typedOption = (await askText(yellowText(`Option (enter = ${leaveText}):`) + ' ')).trim()
 
-        if (!option) return null
-        if (option === '1') return 'saves'
-        if (option === '2') return 'mods'
-        if (option === '3') return 'install'
-        errorMessage = `Invalid option: ${option}`
+        if (!typedOption) return null
+
+        const chosenOption = options[Number(typedOption) - 1]
+        if (chosenOption && String(Number(typedOption)) === typedOption) return chosenOption.mode
+        errorMessage = `Invalid option: ${typedOption}`
     }
 }
 
@@ -582,14 +663,14 @@ function getPatchLabel(game) {
 }
 
 function getListForMode(mode) {
-    const category = mode === 'saves' ? 'games' : 'mods_configs'
+    const category = isSavesMode(mode) ? 'games' : 'mods_configs'
     return database.filter(game => game._category === category)
 }
 
 async function askGameIds(mode) {
     const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
     const paddingWidth = Math.max(maxNameLength + 2, 25)
-    const sectionTitle = mode === 'saves' ? 'GAMES' : 'MODS / CONFIGS'
+    const sectionTitle = isSavesMode(mode) ? 'GAMES' : 'MODS / CONFIGS'
     const list = getListForMode(mode)
         .sort((first, second) => String(first.id).localeCompare(String(second.id), undefined, { numeric: true }))
     const patchColumnWidth = list.reduce((max, game) => Math.max(max, getPatchLabel(game).length), 0)
@@ -621,7 +702,7 @@ async function askGameIds(mode) {
         // CHANGE COLORS
         if (errorMessage) console.log(redText(errorMessage))
 
-        const actionText = mode === 'install' ? 'install' : 'back up'
+        const actionText = isInstallMode(mode) ? 'install' : 'back up'
         // CHANGE COLORS
         const gameIdText = await askText(yellowText(`Game ID to ${actionText} (enter = back):`) + ' ')
 
@@ -637,8 +718,8 @@ async function askGameIds(mode) {
 async function askGameArrows(mode) {
     const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
     const paddingWidth = Math.max(maxNameLength + 2, 25)
-    const sectionTitle = mode === 'saves' ? 'GAMES' : 'MODS / CONFIGS'
-    const actionText = mode === 'install' ? 'install' : 'back up'
+    const sectionTitle = isSavesMode(mode) ? 'GAMES' : 'MODS / CONFIGS'
+    const actionText = isInstallMode(mode) ? 'install' : 'back up'
     const list = getListForMode(mode)
     const patchColumnWidth = list.reduce((max, game) => Math.max(max, getPatchLabel(game).length), 0)
     const showIds = CONFIG.MENU_MODE === 'both'
@@ -1147,14 +1228,8 @@ async function askOpenBackupFolder(itemsWithStatus) {
     // CHANGE COLORS
     const openFolder = await askYesNoKey(yellowText('Open backup folder?'), 'n')
     if (openFolder) {
-        let baseDest;
         const isModItem = itemsWithStatus[0].isMod !== undefined ? itemsWithStatus[0].isMod : itemsWithStatus[0]._gameIsMod;
-
-        if (CONFIG.TEST_MODE) {
-            baseDest = isModItem ? CONFIG.TEST_MODS_BASE_PATH : CONFIG.TEST_BASE_PATH;
-        } else {
-            baseDest = isModItem ? CONFIG.MODS_BASE_PATH : CONFIG.GITHUB_BASE_PATH;
-        }
+        const baseDest = getBaseDest(isModItem)
 
         const finalRepoBase = itemsWithStatus[0]?.repoBase || baseDest;
         const windowsPath = finalRepoBase.replace(/\//g, '\\');
@@ -1182,10 +1257,7 @@ function getInstallPaths(game, item) {
     const { sourcePath, destPath, displayName } = getItemPaths(game, item)
     let gamePath = sourcePath
 
-    if (CONFIG.TEST_MODE) {
-        const testBase = path.join(CONFIG.TEST_INSTALL_BASE_PATH, game.folderName || game.name, `source_${item.sourceIndex + 1}`)
-        gamePath = path.join(testBase, item.targetPath)
-    }
+    if (appState.isTestEnvironment) gamePath = getMirrorPath(item.sourceSaveBase, item.targetPath)
 
     return { storedPath: destPath, gamePath, displayName }
 }
@@ -1218,7 +1290,7 @@ async function runInstall(game) {
     console.clear()
     printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
 
-    const skipFolderCheck = CONFIG.TEST_MODE || CONFIG.SKIP_GAME_FOLDER_CHECK
+    const skipFolderCheck = appState.isTestEnvironment || CONFIG.SKIP_GAME_FOLDER_CHECK
     const missingBases = skipFolderCheck ? [] : game.sources.filter(source => !fs.existsSync(source.saveBase))
 
     if (missingBases.length > 0) {
@@ -1363,15 +1435,77 @@ async function runBackup(game) {
     await askOpenSourceFolder(game)
 }
 
+async function runDeleteTestFolder() {
+    console.clear()
+    printSectionTitle('DELETE TEST FOLDER')
+
+    const testRoot = path.resolve(CONFIG.TEST_ROOT_PATH)
+    const userProfileFolder = process.env.USERPROFILE || process.env.HOME
+    const userProfile = userProfileFolder ? path.resolve(userProfileFolder) : null
+    const isDangerousFolder = testRoot === path.parse(testRoot).root
+        || (userProfile !== null && (testRoot === userProfile || testRoot === path.join(userProfile, 'Desktop')))
+
+    // CHANGE COLORS
+    console.log(cyanText(toDisplayPath(testRoot)))
+    console.log('')
+
+    if (isDangerousFolder) {
+        // CHANGE COLORS
+        console.log(redText('[ERROR] TEST_ROOT_PATH points to a drive, your user folder or your Desktop. Refusing to delete it.'))
+    } else if (!fs.existsSync(testRoot)) {
+        // CHANGE COLORS
+        console.log(dimText('The test folder does not exist. Nothing to delete.'))
+    } else {
+        const fileCount = countFiles(testRoot)
+        // CHANGE COLORS
+        console.log(yellowText(`This deletes the whole test folder (${fileCount} file${fileCount === 1 ? '' : 's'}). Official game files are not touched.`))
+        // CHANGE COLORS
+        if (await askYesNoKey(yellowText('Delete the test folder?'), 'n')) {
+            try {
+                deletePath(testRoot)
+                // CHANGE COLORS
+                console.log(greenText(CONFIG.DEV_MODE ? '[DEV] Would be deleted' : '[OK] Test folder deleted'))
+            } catch (err) {
+                // CHANGE COLORS
+                console.log(redText(`[FAILED] ${err.message}`))
+            }
+        } else {
+            // CHANGE COLORS
+            console.log(dimText('Delete cancelled.'))
+        }
+    }
+
+    // CHANGE COLORS
+    await askText(dimText('\nPress enter to return to the menu...'))
+}
+
 async function runMenuCycle() {
     while (true) {
         const mode = await askMainMenu()
-        if (!mode) break
+
+        if (!mode) {
+            // Esc inside the Test Environment goes back to the main menu, Esc in the main menu exits
+            if (appState.isTestEnvironment) {
+                appState.isTestEnvironment = false
+                continue
+            }
+            break
+        }
+
+        if (mode === 'test') {
+            appState.isTestEnvironment = true
+            continue
+        }
+
+        if (mode === 'delete_test') {
+            await runDeleteTestFolder()
+            continue
+        }
 
         const game = await askGame(mode)
         if (!game) continue
 
-        if (mode === 'install') await runInstall(game)
+        if (isInstallMode(mode)) await runInstall(game)
         else await runBackup(game)
     }
     console.log('')
