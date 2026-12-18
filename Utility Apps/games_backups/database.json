@@ -336,13 +336,6 @@
                     "items": [
                         { "type": "folder", "targetPath": "FactoryGame/Configs", "subFolder": "MODDED/CONFIGS" }
                     ]
-                },
-                {
-                    "saveBase": "C:/Users/ChouKpop/AppData/Local",
-                    "backupFolder": "AppData",
-                    "items": [
-                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit.json", "subFolder": "MODDED/CONFIGS" }
-                    ]
                 }
             ]
         },

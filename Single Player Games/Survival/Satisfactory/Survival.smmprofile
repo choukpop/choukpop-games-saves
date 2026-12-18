@@ -29,6 +29,10 @@
         "version": ">=0.0.0",
         "enabled": false
       },
+      "AutoCollectFoliage": {
+        "version": ">=0.0.0",
+        "enabled": true
+      },
       "AutoSort": {
         "version": ">=0.0.0",
         "enabled": true
@@ -219,7 +223,7 @@
       },
       "KeysForAll": {
         "version": ">=0.0.0",
-        "enabled": false
+        "enabled": true
       },
       "LoadBalancers": {
         "version": ">=0.0.0",
@@ -242,6 +246,14 @@
         "enabled": false
       },
       "MapZoom": {
+        "version": ">=0.0.0",
+        "enabled": false
+      },
+      "MegaChainsaw": {
+        "version": ">=0.0.0",
+        "enabled": true
+      },
+      "MegaChainsawFruitClear": {
         "version": ">=0.0.0",
         "enabled": true
       },
@@ -409,6 +421,10 @@
         "version": ">=0.0.0",
         "enabled": false
       },
+      "SuitZoom": {
+        "version": ">=0.0.0",
+        "enabled": true
+      },
       "SuperChainsaw": {
         "version": ">=0.0.0",
         "enabled": false
@@ -475,7 +491,7 @@
       },
       "YouMod": {
         "version": ">=0.0.0",
-        "enabled": true
+        "enabled": false
       },
       "extremewpump": {
         "version": ">=0.0.0",
@@ -524,6 +540,24 @@
           }
         },
         "version": "1.0.13"
+      },
+      "AutoCollectFoliage": {
+        "dependencies": null,
+        "targets": {
+          "LinuxServer": {
+            "hash": "1c62039aaa3ca41209da85a5c126ecb8cf774a9b293583b2bd90f74332857700",
+            "link": "https://api.ficsit.app/v1/version/4rKcttvZJxMxR3/LinuxServer/download"
+          },
+          "Windows": {
+            "hash": "ec8477db097e390bd520691e24e35911bdd9e62a3a901875c564f330b4e46412",
+            "link": "https://api.ficsit.app/v1/version/4rKcttvZJxMxR3/Windows/download"
+          },
+          "WindowsServer": {
+            "hash": "c8d31357b8055014a98ecb161adca83df2d64566487ee430fe2de2d01cd1acc1",
+            "link": "https://api.ficsit.app/v1/version/4rKcttvZJxMxR3/WindowsServer/download"
+          }
+        },
+        "version": "1.0.8"
       },
       "AutoSort": {
         "dependencies": null,
@@ -887,24 +921,6 @@
         },
         "version": "2.3.0"
       },
-      "FactorioMachine": {
-        "dependencies": null,
-        "targets": {
-          "LinuxServer": {
-            "hash": "7896a8d3e1fe6b87e3b019ed2600668b06a877e4140bad60481295cb2d08f780",
-            "link": "https://api.ficsit.app/v1/version/ETAez1R4fvXGFP/LinuxServer/download"
-          },
-          "Windows": {
-            "hash": "60859a4cdcd3d7f633986e2c37afd6ebe0114037356a1e733e96ea58e3e4a880",
-            "link": "https://api.ficsit.app/v1/version/ETAez1R4fvXGFP/Windows/download"
-          },
-          "WindowsServer": {
-            "hash": "596fc5b13ed4facf761a0a59eba60acbb40941a2099dbde4bbda54ed1450d347",
-            "link": "https://api.ficsit.app/v1/version/ETAez1R4fvXGFP/WindowsServer/download"
-          }
-        },
-        "version": "1.0.2"
-      },
       "FasterManualCraftingRedux": {
         "dependencies": null,
         "targets": {
@@ -923,20 +939,6 @@
         },
         "version": "2.4.2"
       },
-      "FileSystemLibrary": {
-        "dependencies": null,
-        "targets": {
-          "Windows": {
-            "hash": "e6aa84096bb2f68a71b0993baa8a2c1711bb2ebe696c58a98850835847b8a1a0",
-            "link": "https://api.ficsit.app/v1/version/2h54bJUMW35aWg/Windows/download"
-          },
-          "WindowsServer": {
-            "hash": "393eedc553769165c44d3d9b6e3e69445237f6ac6717a45f860dcc1475cffe76",
-            "link": "https://api.ficsit.app/v1/version/2h54bJUMW35aWg/WindowsServer/download"
-          }
-        },
-        "version": "1.0.6"
-      },
       "FluidPressurizerRedux": {
         "dependencies": null,
         "targets": {
@@ -954,6 +956,24 @@
           }
         },
         "version": "2.0.0"
+      },
+      "FoliageInstanceBPFL": {
+        "dependencies": null,
+        "targets": {
+          "LinuxServer": {
+            "hash": "acea444c8c638e18df0eca166621a7c8d2443d766a1c6c5ea99567321183d23e",
+            "link": "https://api.ficsit.app/v1/version/9aQeMTibFMGeYq/LinuxServer/download"
+          },
+          "Windows": {
+            "hash": "878481693bc6d2cf5845dd6c5e8cc5ead1e11514259e4f6b0772676c130c033b",
+            "link": "https://api.ficsit.app/v1/version/9aQeMTibFMGeYq/Windows/download"
+          },
+          "WindowsServer": {
+            "hash": "ede7d4b7cc7552f50659a8f93cf9e0ff4ae27774c2a347e7d0e926e95ed6f3dd",
+            "link": "https://api.ficsit.app/v1/version/9aQeMTibFMGeYq/WindowsServer/download"
+          }
+        },
+        "version": "1.0.2"
       },
       "GameTime": {
         "dependencies": null,
@@ -1109,6 +1129,24 @@
         },
         "version": "1.1.5"
       },
+      "KeysForAll": {
+        "dependencies": null,
+        "targets": {
+          "LinuxServer": {
+            "hash": "4b06b2ef4121963dc8b18f6c9f5497d744c2b668b6bd473ef1f5f776e60c0896",
+            "link": "https://api.ficsit.app/v1/version/DNBhJgFeoy7BLG/LinuxServer/download"
+          },
+          "Windows": {
+            "hash": "1280a1ac3c87341ea555344a48d9d615225f706396b2224f88dd5069590bb2d4",
+            "link": "https://api.ficsit.app/v1/version/DNBhJgFeoy7BLG/Windows/download"
+          },
+          "WindowsServer": {
+            "hash": "e408ad3a8d11dfbe31603d05bb86d8690383f8a3cc66169b7f9ada6b1302b06a",
+            "link": "https://api.ficsit.app/v1/version/DNBhJgFeoy7BLG/WindowsServer/download"
+          }
+        },
+        "version": "1.0.12"
+      },
       "LoadBalancers": {
         "dependencies": null,
         "targets": {
@@ -1127,16 +1165,6 @@
         },
         "version": "1.20.0"
       },
-      "MapZoom": {
-        "dependencies": null,
-        "targets": {
-          "Windows": {
-            "hash": "9487b919f17cec77240b60eecc49174ed9e83b581691d7436b686139b347cd70",
-            "link": "https://api.ficsit.app/v1/version/EDR64qzv2whW4P/Windows/download"
-          }
-        },
-        "version": "1.0.0"
-      },
       "MarcioCommonLibs": {
         "dependencies": null,
         "targets": {
@@ -1154,6 +1182,34 @@
           }
         },
         "version": "1.3.14"
+      },
+      "MegaChainsaw": {
+        "dependencies": null,
+        "targets": {
+          "LinuxServer": {
+            "hash": "27a077394a2ad94b1fdbbd7cb1350468b520d098c68a23744d66eb4d25a31d84",
+            "link": "https://api.ficsit.app/v1/version/DpkXv3Yo2xP5xR/LinuxServer/download"
+          },
+          "Windows": {
+            "hash": "a59771800da31c22a1c4ec35559364063022114f8bd71f1f64a44e1d4e80bd74",
+            "link": "https://api.ficsit.app/v1/version/DpkXv3Yo2xP5xR/Windows/download"
+          },
+          "WindowsServer": {
+            "hash": "2f44331612fe92dfba718fde37e44407473f2de217fa450f38a56b33a6f6e095",
+            "link": "https://api.ficsit.app/v1/version/DpkXv3Yo2xP5xR/WindowsServer/download"
+          }
+        },
+        "version": "1.0.4"
+      },
+      "MegaChainsawFruitClear": {
+        "dependencies": null,
+        "targets": {
+          "Windows": {
+            "hash": "b8f11eb1c8ba62ac6db5951d692a5e71fc22e4e60ce5767d6f2e9ad96cbb33de",
+            "link": "https://api.ficsit.app/v1/version/DQdjgHjbHiz1hx/Windows/download"
+          }
+        },
+        "version": "1.0.0"
       },
       "ModUpdateNotifier": {
         "dependencies": null,
@@ -1231,11 +1287,11 @@
         "dependencies": null,
         "targets": {
           "Windows": {
-            "hash": "34b273c8ab2bbea13cde57246cf269ad3abef3bbe472293f5d8cf706212b48ef",
-            "link": "https://api.ficsit.app/v1/version/CNU6wSWtCyN9CR/Windows/download"
+            "hash": "e6775dafa187ed15a33d6408ea41019a12583084a74bbdc3d8ef238c8c1aae2b",
+            "link": "https://api.ficsit.app/v1/version/6gRfQZzH2cywst/Windows/download"
           }
         },
-        "version": "1.1.5"
+        "version": "1.1.6"
       },
       "PowerTowerPlus": {
         "dependencies": null,
@@ -1381,20 +1437,6 @@
         },
         "version": "1.0.12"
       },
-      "SimpleFTPClient": {
-        "dependencies": null,
-        "targets": {
-          "Windows": {
-            "hash": "e4db35e87430ecf3b7fe339d414415041c787e36d20c966bcc4d29ac56ce399c",
-            "link": "https://api.ficsit.app/v1/version/EF4ZoqpjmMoEJZ/Windows/download"
-          },
-          "WindowsServer": {
-            "hash": "240f7c3b94b82ecd0c950c6b0a765aea1fbd7abb48eda8f66d76bfb4302ba6ff",
-            "link": "https://api.ficsit.app/v1/version/EF4ZoqpjmMoEJZ/WindowsServer/download"
-          }
-        },
-        "version": "1.0.5"
-      },
       "SmartFoundations": {
         "dependencies": null,
         "targets": {
@@ -1449,6 +1491,16 @@
         },
         "version": "1.3.0"
       },
+      "SuitZoom": {
+        "dependencies": null,
+        "targets": {
+          "Windows": {
+            "hash": "574ab83f49d352ecac53aded45b53e769713031432bc29788101b8db96927b6a",
+            "link": "https://api.ficsit.app/v1/version/EJH1CH1RLzA6Wf/Windows/download"
+          }
+        },
+        "version": "0.8.3"
+      },
       "TakeAllHotkey": {
         "dependencies": null,
         "targets": {
@@ -1463,19 +1515,19 @@
         "dependencies": null,
         "targets": {
           "LinuxServer": {
-            "hash": "04254d3f05b5a25dacb1ab7e3f1ebca92c07bf6e4de64dddab01924c9f37e218",
-            "link": "https://api.ficsit.app/v1/version/AZ4VxasFn4hxrR/LinuxServer/download"
+            "hash": "6dde65d4dfe105345085b6375e1a51293bffa98e40e40e0468e7d409a04b6560",
+            "link": "https://api.ficsit.app/v1/version/Wh2M2nvjCw66E/LinuxServer/download"
           },
           "Windows": {
-            "hash": "da82d43e7a281f5f675fe4012185acf216625318241164a8f2f8f5cdeb764930",
-            "link": "https://api.ficsit.app/v1/version/AZ4VxasFn4hxrR/Windows/download"
+            "hash": "efaa3e426b0a596e89e65ab874c791879b31c6fd75e385ab707ceb7f2aabe223",
+            "link": "https://api.ficsit.app/v1/version/Wh2M2nvjCw66E/Windows/download"
           },
           "WindowsServer": {
-            "hash": "fb4db71e22e9e3685617e5cb904f8c2609f1c83a454791b3b86adf2da66af6de",
-            "link": "https://api.ficsit.app/v1/version/AZ4VxasFn4hxrR/WindowsServer/download"
+            "hash": "ca5508158cd11c06e59f3a0302a5de5b57ab8c870bfefdef184e41c70b416492",
+            "link": "https://api.ficsit.app/v1/version/Wh2M2nvjCw66E/WindowsServer/download"
           }
         },
-        "version": "0.5.21"
+        "version": "0.5.22"
       },
       "UniversalSwatchSlots": {
         "dependencies": null,
@@ -1512,20 +1564,6 @@
           }
         },
         "version": "1.0.8"
-      },
-      "YouMod": {
-        "dependencies": null,
-        "targets": {
-          "Windows": {
-            "hash": "9f4d95df8d81ba4aadb4a02f6800c3613c77966e29b78ffd0e1af135941b5180",
-            "link": "https://api.ficsit.app/v1/version/ANHZQBKL7sLB4D/Windows/download"
-          },
-          "WindowsServer": {
-            "hash": "a0d45b16db7d9c592037f2d26c2e15afe7986c165501f712f61e1bd7e55dca09",
-            "link": "https://api.ficsit.app/v1/version/ANHZQBKL7sLB4D/WindowsServer/download"
-          }
-        },
-        "version": "1.0.14"
       },
       "avMallLib": {
         "dependencies": null,
