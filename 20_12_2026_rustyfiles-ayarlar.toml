@@ -355,7 +355,7 @@ space_quicklook = false
 space_seer = false
 spring_folders = false
 star_asked = false
-starts = 61
+starts = 76
 startup = "newtab"
 startup_pages = []
 state_api = false
@@ -408,8 +408,8 @@ web_search = "google"
 window_display = [
     "78692035-3a04-52f3-a2bf-1133155ae828",
     [
-    448.0,
-    82.0,
+    297.0,
+    49.0,
 ],
 ]
 windows_file_explorer_theme = false
@@ -465,7 +465,7 @@ widths = [
 "dbgx.shell.exe" = 'C:\Windows\Minidump'
 "frame-rust.exe" = 'D:\SteamLibrary\steamapps\common\wallpaper_engine\projects\myprojects'
 "radeonsoftware.exe" = 'D:\Bibliotecas\Formatar'
-"rustyfiles.exe" = 'D:\Bibliotecas\Others\GitHub\choukpop-games-saves'
+"rustyfiles.exe" = 'D:\Bibliotecas\Others\GitHub\choukpop-games-saves1'
 "satisfactory mod manager.exe" = 'D:\Bibliotecas\Others\GitHub\choukpop-games-saves\Single Player Games\Survival\Satisfactory'
 
 [folder_aliases]
@@ -476,7 +476,7 @@ widths = [
 always_classic = false
 compress = true
 convert = true
-convert_ring = true
+convert_ring = false
 copy_path = true
 create_shortcut = true
 git_menu = false
@@ -498,7 +498,7 @@ refresh = true
 select = true
 send_to = false
 shelf = true
-shell_submenu = true
+shell_submenu = false
 shift_classic = true
 show_hidden = true
 tags = false
