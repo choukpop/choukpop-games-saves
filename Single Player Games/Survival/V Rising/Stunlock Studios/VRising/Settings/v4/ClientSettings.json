@@ -1,0 +1,49 @@
+{
+  "General": {
+    "HasCompletedFirstStartupV4": true,
+    "HasCompletedInitialBrightnessCalibration": true,
+    "AgeGateUnlockDate": {
+      "Year": 2017,
+      "Month": 11,
+      "Day": 7
+    }
+  },
+  "Sound": {},
+  "Interface": {
+    "Language": "Brazilian",
+    "StreamerMode": false,
+    "ActionWheelShapeshiftAbility": [],
+    "ActionWheelEmoteAbility": []
+  },
+  "Controls": {
+    "KBMActionPreferences": {},
+    "GamepadActionPreferences": {}
+  },
+  "GameClient": {
+    "HasSeenCinematic": true,
+    "PopupsShown": 8,
+    "Interpolation": {}
+  },
+  "HostSettings": {},
+  "GraphicSettings": {
+    "Resolution": {
+      "x": 1920,
+      "y": 1080
+    },
+    "FPSLimitValue": 165,
+    "ScreenShakeAmplitude": 0.0,
+    "ShadowQuality": 2,
+    "AmbientOcclusionQuality": 2,
+    "BloomQuality": 2,
+    "VolumetricsQuality": 2,
+    "CurrentPresetMode": 3,
+    "GameFPSCapMode": 4,
+    "MotionBlur": false,
+    "DepthOfField": false,
+    "ContactShadows": false,
+    "HighQualityAtmosphere": false,
+    "BloodEffectsEnabled": false,
+    "RimLightEnabled": false
+  },
+  "DualSenseSettings": {}
+}
