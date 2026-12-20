@@ -8,6 +8,7 @@ address_commands = true
 address_real_names = false
 alternating_rows = false
 animations = "system"
+archive_remember_passwords = true
 archives_open_in = "here"
 auto_update = true
 backdrop = "mica"
@@ -101,7 +102,7 @@ dock_lively = false
 dock_lock_icons = false
 dock_magnify = "full"
 dock_maximized_backdrop = "off"
-dock_minimize_flight = false
+dock_minimize_flight = true
 dock_one_switch = true
 dock_opaque = false
 dock_own_calendar = true
@@ -174,6 +175,7 @@ files_first = false
 filter_arrow_navigation = false
 first_start_ms = 1797261664652
 fix_name_characters = true
+flight_offered = true
 focus_new_tab = false
 folder_animations = "off"
 folder_size_on_disk = false
@@ -204,6 +206,7 @@ home_hidden = [
     "tags",
 ]
 home_split_drives = false
+hypersnip_snip = true
 hypertask_key = false
 icon_theme = "windows"
 icon_theme_pack = ""
@@ -282,6 +285,7 @@ quick_setup_clicked = ["archives"]
 quick_setup_closed = true
 quicklook_path = ""
 recent_arrivals = true
+rename_new_item = true
 rename_several_in_place = false
 renderer = "auto"
 restore_session = true
@@ -351,7 +355,7 @@ space_quicklook = false
 space_seer = false
 spring_folders = false
 star_asked = false
-starts = 43
+starts = 61
 startup = "newtab"
 startup_pages = []
 state_api = false
@@ -404,8 +408,8 @@ web_search = "google"
 window_display = [
     "78692035-3a04-52f3-a2bf-1133155ae828",
     [
-    235.0,
-    121.0,
+    448.0,
+    82.0,
 ],
 ]
 windows_file_explorer_theme = false
@@ -495,7 +499,7 @@ select = true
 send_to = false
 shelf = true
 shell_submenu = true
-shift_classic = false
+shift_classic = true
 show_hidden = true
 tags = false
 terminal = true
