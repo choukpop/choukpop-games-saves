@@ -16,13 +16,26 @@
         },
         {
             "name": "Control",
-            "folderName": "Single Player Games/Story/Control",
+            "folderName": "Single Player Games/Story/Control Series/Control",
             "isMod": false,
             "sources": [
                 {
                     "saveBase": "E:/Programas",
                     "items": [
                         { "type": "folder", "targetPath": "Steam/userdata/295657477/870780/remote" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Control Resonant",
+            "folderName": "Single Player Games/Story/Control Series/Control Resonant",
+            "isMod": false,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas",
+                    "items": [
+                        { "type": "folder", "targetPath": "Steam/userdata/295657477/3669870/remote" }
                     ]
                 }
             ]
@@ -232,7 +245,7 @@
         {
             "name": "Control",
             "categories": ["mods", "configs"],
-            "folderName": "Control",
+            "folderName": "Control Series/Control",
             "isMod": true,
             "sources": [
                 {
@@ -241,12 +254,29 @@
                         { "type": "folder", "targetPath": "data/globaldb", "subFolder": "MODDED/MODS" },
                         { "type": "folder", "targetPath": "data_pc", "subFolder": "MODDED/MODS" },
                         { "type": "folder", "targetPath": "plugins", "subFolder": "MODDED/MODS" },
-                        { "type": "folder", "targetPath": "ControlPauseFix-docs", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "iphlpapi.dll", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "xinput1_4.dll", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "dxgi.dll", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "dxgi.ini", "subFolder": "MODDED/MODS" },
                         { "type": "file", "targetPath": "ControlPauseFix.asi", "subFolder": "MODDED/MODS" }
+                        // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
+                    ]
+                }
+            ]
+        },
+        {
+            "name": "Control Resonant",
+            "categories": ["mods", "configs"],
+            "folderName": "Control Series/Control Resonant",
+            "isMod": true,
+            "sources": [
+                {
+                    "saveBase": "E:/Programas/Steam/steamapps/common/CONTROL Resonant",
+                    "items": [
+                        { "type": "folder", "targetPath": "crmods", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "winmm.dll", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "glidepath.ini", "subFolder": "MODDED/MODS" },
+                        { "type": "file", "targetPath": "version.dll", "subFolder": "MODDED/MODS" }
                         // { "type": "file", "targetPath": "OptiScaler.ini", "subFolder": "MODDED/MODS" }
                     ]
                 }
