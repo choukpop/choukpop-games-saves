@@ -119,6 +119,86 @@ const yellowText = text => c('#ffeb3b', text)
 // CHANGE COLORS
 const purpleText = text => c('#9c27b0', text)
 
+
+/**
+ * LAYOUT DA CONSOLA: só este objeto escreve no ecrã.
+ *   screen.block(...)  bloco novo: 1 linha vazia antes (exceto no topo do ecrã)
+ *   screen.add(...)    fica colado ao bloco anterior
+ *   screen.prompt(...) como o block/add, mas o cursor fica à espera na última linha
+ * As linhas vazias no início e no fim do texto são removidas. null e false são ignorados.
+ */
+const screen = (() => {
+    let hasContent = false
+
+    const isBlank = line => util.stripVTControlCharacters(line).trim() === ''
+
+    const toLines = parts => {
+        const lines = parts
+            .flat(Infinity)
+            .filter(part => part !== null && part !== undefined && part !== false)
+            .flatMap(part => String(part).split('\n'))
+        while (lines.length && isBlank(lines[0])) lines.shift()
+        while (lines.length && isBlank(lines[lines.length - 1])) lines.pop()
+        return lines
+    }
+
+    const draw = (parts, { attached = false, lineEnd = '\n' } = {}) => {
+        const lines = toLines(parts)
+        if (lines.length === 0) return
+        const gap = hasContent && !attached ? '\n' : ''
+        process.stdout.write(gap + lines.join('\n') + lineEnd)
+        hasContent = true
+    }
+
+    const clearProgress = () => {
+        if (!process.stdout.isTTY) return
+        readline.clearLine(process.stdout, 0)
+        readline.cursorTo(process.stdout, 0)
+    }
+
+    return {
+        clear() {
+            console.clear()
+            hasContent = false
+        },
+        block: (...parts) => draw(parts),
+        add: (...parts) => draw(parts, { attached: true }),
+        prompt: (parts, attached = false) => draw(parts, { attached, lineEnd: ' ' }),
+        answer: text => process.stdout.write(text + '\n'),
+        progress(text) {
+            clearProgress()
+            process.stdout.write(text)
+        },
+        clearProgress,
+        end: () => process.stdout.write('\n')
+    }
+})()
+
+// Lê teclas até o handler devolver algo diferente de undefined
+function readKeys(handler) {
+    return new Promise(resolve => {
+        const onData = receivedText => {
+            for (const keyText of receivedText.match(KEY_PATTERN)) {
+                if (keyText === '\x03') {
+                    screen.end()
+                    process.exit(130)
+                }
+                const result = handler(keyText)
+                if (result === undefined) continue
+                process.stdin.removeListener('data', onData)
+                process.stdin.setRawMode(false)
+                process.stdin.pause()
+                resolve(result)
+                return
+            }
+        }
+        process.stdin.setRawMode(true)
+        process.stdin.setEncoding('utf8')
+        process.stdin.resume()
+        process.stdin.on('data', onData)
+    })
+}
+
 function parseJsonWithComments(text) {
     const outputChars = []
     let insideString = false
@@ -186,7 +266,8 @@ const parsedDb = parseJsonWithComments(fs.readFileSync(dbPath, 'utf8'))
 
 function failDatabase(message) {
     // CHANGE COLORS
-    console.error(redText(`\n[DATABASE ERROR] ${message}\n`))
+    screen.block(redText(`[DATABASE ERROR] ${message}`))
+    screen.end()
     process.exit(1)
 }
 
@@ -259,109 +340,70 @@ const database = (() => {
 
 function printTestBanner() {
     if (!appState.isTestEnvironment) return
-    console.log('')
-    // CHANGE COLORS
-    console.log(yellowText('[TEST ENVIRONMENT] Official files are only read. Everything is written to:'))
-    // CHANGE COLORS
-    console.log(dimText(`    ${toDisplayPath(CONFIG.TEST_ROOT_PATH)}`))
+    screen.block(
+        // CHANGE COLORS
+        yellowText('[TEST ENVIRONMENT] Official files are only read. Everything is written to:'),
+        // CHANGE COLORS
+        dimText(`    ${toDisplayPath(CONFIG.TEST_ROOT_PATH)}`)
+    )
 }
 
 function printSectionTitle(title) {
-    // CHANGE COLORS
-    console.log(dimText('// =========================================='))
-    // CHANGE COLORS
-    console.log(dimText('// ') + purpleText(title))
-    // CHANGE COLORS
-    console.log(dimText('// =========================================='))
+    screen.block(
+        // CHANGE COLORS
+        dimText('// =========================================='),
+        // CHANGE COLORS
+        dimText('// ') + purpleText(title),
+        // CHANGE COLORS
+        dimText('// ==========================================')
+    )
     printTestBanner()
-    console.log('')
+}
+
+function printSeparator() {
+    // CHANGE COLORS
+    screen.block(dimText('==========================================='))
 }
 
 function waitOrBack(questionText = '') {
-    return new Promise(resolve => {
-        // CHANGE COLORS
-        const hintLine = dimText('Enter = continue | Esc = back')
-        console.log('')
-        if (questionText) {
+    // CHANGE COLORS
+    screen.prompt([dimText('Enter = continue | Esc = back'), questionText])
+
+    return readKeys(keyText => {
+        if (KEYS_BACK.includes(keyText)) {
             // CHANGE COLORS
-            process.stdout.write(hintLine + '\n' + questionText + ' ')
-        } else {
-            process.stdout.write(hintLine + ' ')
+            screen.answer(dimText('back'))
+            return false
         }
-
-        process.stdin.setRawMode(true)
-        process.stdin.setEncoding('utf8')
-        process.stdin.resume()
-
-        const onKey = ch => {
-            if (ch === '\x03') { process.stdout.write('\n'); process.exit(130) }
-            if (ch === '\x1b' || ch === '\x7f' || ch === '\b') {
-                process.stdin.removeListener('data', onKey)
-                process.stdin.setRawMode(false)
-                process.stdin.pause()
-                process.stdout.write(dimText('back') + '\n')
-                resolve(false)
-                return
-            }
-            if (ch === '\r' || ch === '\n') {
-                process.stdin.removeListener('data', onKey)
-                process.stdin.setRawMode(false)
-                process.stdin.pause()
-                process.stdout.write('\n')
-                resolve(true)
-            }
+        if (KEYS_ENTER.includes(keyText)) {
+            screen.answer('')
+            return true
         }
-        process.stdin.on('data', onKey)
     })
 }
 
-function askYesNoKey(questionText, defaultAnswer = 'y') {
-    return new Promise(resolve => {
-        const hint = defaultAnswer === 'y' ? '[Y/n]' : '[y/N]'
-        // CHANGE COLORS
-        const hintLine = dimText('y/n = answer | Enter = default | Esc = back')
+// attached = true: pergunta colada à anterior (sem repetir a dica das teclas)
+async function askYesNoKey(questionText, defaultAnswer = 'y', attached = false) {
+    const hint = defaultAnswer === 'y' ? '[Y/n]' : '[y/N]'
+    // CHANGE COLORS
+    const hintLine = attached ? null : dimText('y/n = answer | Enter = default | Esc = back')
+    // CHANGE COLORS
+    screen.prompt([hintLine, `${questionText} ${dimText(hint)}`], attached)
 
-        const questionLines = questionText.split('\n')
-        const lastQuestionLine = questionLines.pop()
-        const fullQuestionText = [...questionLines, lastQuestionLine + ' ' + dimText(hint)].join('\n')
-
-        console.log('')
-
-        // CHANGE COLORS
-        process.stdout.write(hintLine + '\n' + fullQuestionText + ' ')
-
-        process.stdin.setRawMode(true)
-        process.stdin.setEncoding('utf8')
-        process.stdin.resume()
-
-        const onKey = ch => {
-            const key = ch.toLowerCase()
-            if (ch === '\x03') { process.stdout.write('\n'); process.exit(130) }
-
-            if (ch === '\x1b' || ch === '\x7f' || ch === '\b') {
-                process.stdin.removeListener('data', onKey)
-                process.stdin.setRawMode(false)
-                process.stdin.pause()
-                // CHANGE COLORS
-                process.stdout.write(dimText('back') + '\n')
-                resolve(null)
-                return
-            }
-
-            if (ch === '\r' || ch === '\n' || key === 'y' || key === 'n') {
-                process.stdin.removeListener('data', onKey)
-                process.stdin.setRawMode(false)
-                process.stdin.pause()
-
-                const answer = (ch === '\r' || ch === '\n') ? defaultAnswer : key
-                // CHANGE COLORS
-                const answerText = answer === 'y' ? greenText('y') : redText('n')
-                process.stdout.write(answerText + '\n')
-                resolve(answer === 'y')
-            }
+    const result = await readKeys(keyText => {
+        if (KEYS_BACK.includes(keyText)) {
+            // CHANGE COLORS
+            screen.answer(dimText('back'))
+            return null
         }
-        process.stdin.on('data', onKey)
+        const key = keyText.toLowerCase()
+        if (!KEYS_ENTER.includes(keyText) && key !== 'y' && key !== 'n') return
+        const answer = KEYS_ENTER.includes(keyText) ? defaultAnswer : key
+        // CHANGE COLORS
+        screen.answer(answer === 'y' ? greenText('y') : redText('n'))
+        return answer === 'y'
     })
+    return result
 }
 
 function checkIfItemHasContent(itemPath, itemType) {
@@ -405,20 +447,17 @@ function getItemPaths(game, item, isInstall = false) {
 }
 
 function printMainTitle(subtitle) {
-    // CHANGE COLORS
-    console.log(dimText('==========================================='))
-    // CHANGE COLORS
-    console.log(purpleText('              GAMES MANAGER'))
-    // CHANGE COLORS
-    console.log(dimText('==========================================='))
-    printTestBanner()
-    console.log('')
-
-    if (subtitle) {
+    screen.block(
         // CHANGE COLORS
-        console.log(boldColorText(subtitle))
-        console.log('')
-    }
+        dimText('==========================================='),
+        // CHANGE COLORS
+        purpleText('              GAMES MANAGER'),
+        // CHANGE COLORS
+        dimText('===========================================')
+    )
+    printTestBanner()
+    // CHANGE COLORS
+    if (subtitle) screen.block(boldColorText(subtitle))
 }
 
 const isSavesMode = mode => mode === 'saves' || mode === 'install_saves'
@@ -435,80 +474,46 @@ const SCREEN_ROWS_RESERVED = 14
 const HIDE_CURSOR = '\x1b[?25l'
 const SHOW_CURSOR = '\x1b[?25h'
 
-function askChoiceWithArrows({ drawScreen, options, renderOption, hintText }) {
-    return new Promise(resolve => {
-        let selectedIndex = 0
-        let firstVisibleIndex = 0
+async function askChoiceWithArrows({ drawScreen, heading, options, renderOption, hintText }) {
+    let selectedIndex = 0
+    let firstVisibleIndex = 0
 
-        const drawEverything = () => {
-            const maxVisibleOptions = Math.max(5, (process.stdout.rows || 30) - SCREEN_ROWS_RESERVED)
-            if (selectedIndex < firstVisibleIndex) firstVisibleIndex = selectedIndex
-            if (selectedIndex >= firstVisibleIndex + maxVisibleOptions) firstVisibleIndex = selectedIndex - maxVisibleOptions + 1
-            const endVisibleIndex = Math.min(options.length, firstVisibleIndex + maxVisibleOptions)
+    const drawEverything = () => {
+        const maxVisibleOptions = Math.max(5, (process.stdout.rows || 30) - SCREEN_ROWS_RESERVED)
+        if (selectedIndex < firstVisibleIndex) firstVisibleIndex = selectedIndex
+        if (selectedIndex >= firstVisibleIndex + maxVisibleOptions) firstVisibleIndex = selectedIndex - maxVisibleOptions + 1
+        const endVisibleIndex = Math.min(options.length, firstVisibleIndex + maxVisibleOptions)
 
-            drawScreen()
+        drawScreen()
+        screen.block(
+            heading,
+            // CHANGE COLORS
+            firstVisibleIndex > 0 && dimText(`  ... ${firstVisibleIndex} more above`),
+            options.slice(firstVisibleIndex, endVisibleIndex)
+                .map((option, offset) => renderOption(option, firstVisibleIndex + offset === selectedIndex)),
+            // CHANGE COLORS
+            endVisibleIndex < options.length && dimText(`  ... ${options.length - endVisibleIndex} more below`)
+        )
+        screen.block(hintText)
+    }
 
-            if (firstVisibleIndex > 0) {
-                // CHANGE COLORS
-                console.log(dimText(`  ... ${firstVisibleIndex} more above`))
-            }
-            for (let optionIndex = firstVisibleIndex; optionIndex < endVisibleIndex; optionIndex++) {
-                console.log(renderOption(options[optionIndex], optionIndex === selectedIndex))
-            }
-            if (endVisibleIndex < options.length) {
-                // CHANGE COLORS
-                console.log(dimText(`  ... ${options.length - endVisibleIndex} more below`))
-            }
+    process.stdout.write(HIDE_CURSOR)
+    drawEverything()
 
-            console.log('')
-            console.log(hintText)
-        }
+    const chosen = await readKeys(keyText => {
+        if (KEYS_ENTER.includes(keyText)) return options[selectedIndex]
+        if (KEYS_BACK.includes(keyText)) return null
 
-        const finish = chosenOption => {
-            process.stdin.removeListener('data', onKeyPress)
-            process.stdin.setRawMode(false)
-            process.stdin.pause()
-            process.stdout.write(SHOW_CURSOR)
-            resolve(chosenOption)
-        }
-
-        const onKeyPress = receivedText => {
-            for (const keyText of receivedText.match(KEY_PATTERN)) {
-                if (keyText === '\x03') {
-                    process.stdout.write(SHOW_CURSOR + '\n')
-                    process.exit(130)
-                }
-
-                if (KEYS_UP.includes(keyText)) {
-                    selectedIndex = (selectedIndex - 1 + options.length) % options.length
-                    drawEverything()
-                } else if (KEYS_DOWN.includes(keyText)) {
-                    selectedIndex = (selectedIndex + 1) % options.length
-                    drawEverything()
-                } else if (KEYS_FIRST.includes(keyText)) {
-                    selectedIndex = 0
-                    drawEverything()
-                } else if (KEYS_LAST.includes(keyText)) {
-                    selectedIndex = options.length - 1
-                    drawEverything()
-                } else if (KEYS_ENTER.includes(keyText)) {
-                    finish(options[selectedIndex])
-                    return
-                } else if (KEYS_BACK.includes(keyText)) {
-                    finish(null)
-                    return
-                }
-            }
-        }
-
-        process.stdout.write(HIDE_CURSOR)
+        if (KEYS_UP.includes(keyText)) selectedIndex = (selectedIndex - 1 + options.length) % options.length
+        else if (KEYS_DOWN.includes(keyText)) selectedIndex = (selectedIndex + 1) % options.length
+        else if (KEYS_FIRST.includes(keyText)) selectedIndex = 0
+        else if (KEYS_LAST.includes(keyText)) selectedIndex = options.length - 1
+        else return
         drawEverything()
-
-        process.stdin.setRawMode(true)
-        process.stdin.setEncoding('utf8')
-        process.stdin.resume()
-        process.stdin.on('data', onKeyPress)
     })
+
+    process.stdout.write(SHOW_CURSOR)
+    return chosen
 }
 
 function getMainMenuOptions() {
@@ -533,7 +538,7 @@ async function askMainMenu() {
     const leaveText = appState.isTestEnvironment ? 'back' : 'exit'
 
     const drawScreen = () => {
-        console.clear()
+        screen.clear()
         printMainTitle()
     }
 
@@ -608,17 +613,15 @@ async function askGame(mode) {
     const formatColumns = createColumnsFormatter(list, mode)
 
     const drawScreen = () => {
-        console.clear()
+        screen.clear()
         // CHANGE COLORS
         printMainTitle(purpleText(MENU_TEXTS[mode].subtitle))
-        // CHANGE COLORS
-        console.log(yellowText(`[${sectionTitle}]`))
     }
 
     if (list.length === 0) {
         drawScreen()
         // CHANGE COLORS
-        console.log(dimText('No games in this list.'))
+        screen.block(yellowText(`[${sectionTitle}]`), dimText('No games in this list.'))
         // QUESTIONS / ANSWER
         await waitOrBack('Press enter to go back...')
         return null
@@ -642,44 +645,40 @@ async function askGame(mode) {
         dimText('Up/Down = move | Enter = select | Esc = back')
     ]
 
-    return askChoiceWithArrows({ drawScreen, options: list, renderOption: renderGame, hintText: hintLines.join('\n') })
+    // CHANGE COLORS
+    const heading = yellowText(`[${sectionTitle}]`)
+
+    return askChoiceWithArrows({ drawScreen, heading, options: list, renderOption: renderGame, hintText: hintLines.join('\n') })
 }
 
 async function checkGameFolder(game) {
-    console.clear()
+    screen.clear()
     printSectionTitle(`BACKUP - ${game.name.toUpperCase()}`)
-    // CHANGE COLORS
-    console.log(yellowText('[GAME SAVE FOLDERS]'))
 
     let allExist = true
     let previousSourceIndex = -1
 
-    for (const item of game.items) {
-        if (item.sourceIndex !== previousSourceIndex) {
-            previousSourceIndex = item.sourceIndex
-            // CHANGE COLORS
-            console.log(cyanText(toDisplayPath(path.resolve(item.sourceSaveBase))))
-        }
+    game.items.forEach((item, index) => {
+        const isNewSource = item.sourceIndex !== previousSourceIndex
+        previousSourceIndex = item.sourceIndex
+        const exists = fs.existsSync(path.resolve(item.sourceSaveBase, item.targetPath))
+        if (!exists) allExist = false
 
-        const fullSavePath = path.resolve(item.sourceSaveBase, item.targetPath)
-        const exists = fs.existsSync(fullSavePath)
-        // CHANGE COLORS
-        console.log(boldColorText(`    ${toDisplayPath(item.targetPath)}`))
-
-        if (exists) {
+        screen.block(
             // CHANGE COLORS
-            console.log(greenText(`    [OK] Folder found`))
-        } else {
+            index === 0 && yellowText('[GAME SAVE FOLDERS]'),
             // CHANGE COLORS
-            console.log(redText(`    [ERROR] Folder not found`))
-            allExist = false
-        }
-        console.log('')
-    }
+            isNewSource && cyanText(toDisplayPath(path.resolve(item.sourceSaveBase))),
+            // CHANGE COLORS
+            boldColorText(`    ${toDisplayPath(item.targetPath)}`),
+            // CHANGE COLORS
+            exists ? greenText('    [OK] Folder found') : redText('    [ERROR] Folder not found')
+        )
+    })
 
     if (!allExist) {
         // CHANGE COLORS
-        console.log(redText('    Backup cancelled.'))
+        screen.block(redText('    Backup cancelled.'))
         // QUESTIONS / ANSWER
         await waitOrBack('Press enter to return to the game list...')
         return 'BACK'
@@ -690,37 +689,31 @@ async function checkGameFolder(game) {
 async function checkBackupItems(game) {
     const itemsWithStatus = []
 
-    console.clear()
+    screen.clear()
     printSectionTitle(`BACKUP - ${game.name.toUpperCase()}`)
     // CHANGE COLORS
-    console.log(yellowText('[CHECKING BACKUP ITEMS]\n'))
+    screen.block(yellowText('[CHECKING BACKUP ITEMS]'))
 
     let previousRepoBase = null
 
-    for (let i = 0; i < game.items.length; i++) {
-        const item = game.items[i]
+    game.items.forEach((item, index) => {
         const { sourcePath, destPath, itemName, displayName, repoBase } = getItemPaths(game, item)
         const exists = checkIfItemHasContent(destPath, item.type)
-
         itemsWithStatus.push({ ...item, sourcePath, destPath, itemName, displayName, exists })
 
-        if (repoBase !== previousRepoBase) {
-            previousRepoBase = repoBase
-            // CHANGE COLORS
-            console.log(cyanText(toDisplayPath(repoBase)))
-        }
+        const isNewBase = repoBase !== previousRepoBase
+        previousRepoBase = repoBase
+        const label = `    [${index + 1}] [${item.type.toUpperCase()}] ${displayName}`
 
-        if (exists) {
+        screen.block(
             // CHANGE COLORS
-            console.log(greenText(`    [${i + 1}] [${item.type.toUpperCase()}] ${displayName} - EXISTS`))
-        } else {
+            isNewBase && cyanText(toDisplayPath(repoBase)),
             // CHANGE COLORS
-            console.log(redText(`    [${i + 1}] [${item.type.toUpperCase()}] ${displayName} - NOT FOUND`))
-        }
-        // CHANGE COLORS
-        console.log(boldColorText(`        ${toDisplayPath(item.targetPath)}`))
-        console.log('')
-    }
+            exists ? greenText(`${label} - EXISTS`) : redText(`${label} - NOT FOUND`),
+            // CHANGE COLORS
+            boldColorText(`        ${toDisplayPath(item.targetPath)}`)
+        )
+    })
 
     // QUESTIONS / ANSWER
     const proceed = await waitOrBack('Press enter to continue...')
@@ -732,53 +725,46 @@ async function askDeletePlan(itemsWithStatus, doCopy) {
     const toDelete = []
     if (!doCopy) return toDelete
 
-    const hasAnyExistingItem = itemsWithStatus.some(item => item.exists)
-    if (!hasAnyExistingItem) {
+    if (!itemsWithStatus.some(item => item.exists)) {
         itemsWithStatus.forEach(item => item.action = 'CREATE')
         return toDelete
     }
 
-    console.clear()
+    screen.clear()
     printSectionTitle('BACKUP SCRIPT')
     // CHANGE COLORS
-    console.log(yellowText('[DELETE OLD BACKUP ITEMS]\n'))
+    screen.block(yellowText('[DELETE OLD BACKUP ITEMS]'))
 
-    for (let i = 0; i < itemsWithStatus.length; i++) {
-        const item = itemsWithStatus[i]
+    for (let index = 0; index < itemsWithStatus.length; index++) {
+        const item = itemsWithStatus[index]
+        const label = `[${index + 1}] ${item.type.toUpperCase()}: ${item.displayName}`
 
-        if (item.exists) {
-            // QUESTIONS / ANSWER
-            // CHANGE COLORS
-            const shouldDelete = await askYesNoKey(yellowText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.displayName}`) + '\n' + dimText('Delete?'), 'n')
-            if (shouldDelete === null) return 'BACK'
-            if (shouldDelete) {
-                toDelete.push(item)
-                item.action = 'DELETE'
-                // CHANGE COLORS
-                console.log(redText('    [TO DELETE]'))
-            } else {
-                // QUESTIONS / ANSWER
-                // CHANGE COLORS
-                const shouldAdd = await askYesNoKey(dimText('Add missing/changed files only?'), 'n')
-                if (shouldAdd === null) return 'BACK'
-                if (shouldAdd) {
-                    item.action = 'ADD'
-                    // CHANGE COLORS
-                    console.log(yellowText('    [TO ADD MISSING/CHANGED]'))
-                } else {
-                    item.action = 'KEEP'
-                    // CHANGE COLORS
-                    console.log(greenText('    [KEPT]'))
-                }
-            }
-        } else {
+        if (!item.exists) {
             item.action = 'CREATE'
             // CHANGE COLORS
-            console.log(redText(`[${i + 1}] ${item.type.toUpperCase()}: ${item.displayName} - NOT FOUND`))
-            // CHANGE COLORS
-            console.log(dimText('    [WILL BE CREATED]'))
+            screen.block(redText(`${label} - NOT FOUND`), dimText('    [WILL BE CREATED]'))
+            continue
         }
-        console.log('')
+
+        // QUESTIONS / ANSWER
+        // CHANGE COLORS
+        const shouldDelete = await askYesNoKey(yellowText(label) + '\n' + dimText('Delete?'), 'n')
+        if (shouldDelete === null) return 'BACK'
+        if (shouldDelete) {
+            toDelete.push(item)
+            item.action = 'DELETE'
+            // CHANGE COLORS
+            screen.add(redText('    [TO DELETE]'))
+            continue
+        }
+
+        // QUESTIONS / ANSWER
+        // CHANGE COLORS
+        const shouldAdd = await askYesNoKey(dimText('Add missing/changed files only?'), 'n', true)
+        if (shouldAdd === null) return 'BACK'
+        item.action = shouldAdd ? 'ADD' : 'KEEP'
+        // CHANGE COLORS
+        screen.add(shouldAdd ? yellowText('    [TO ADD MISSING/CHANGED]') : greenText('    [KEPT]'))
     }
     return toDelete
 }
@@ -802,18 +788,11 @@ function createProgressPrinter(totalFiles) {
         if (percent === lastPercent && !force) return
         lastPercent = percent
         const shortNote = note ? ` - ${note.slice(0, 40)}` : ''
-        readline.clearLine(process.stdout, 0)
-        readline.cursorTo(process.stdout, 0)
         // CHANGE COLORS
-        process.stdout.write(dimText(`    Progress: [${processedFiles}/${totalFiles}] ${percent}%${shortNote}`))
+        screen.progress(dimText(`    Progress: [${processedFiles}/${totalFiles}] ${percent}%${shortNote}`))
     }
 }
 
-function clearProgressLine() {
-    readline.clearLine(process.stdout, 0)
-    readline.cursorTo(process.stdout, 0)
-    process.stdout.write('\r\x1b[K')
-}
 
 const makeDirectory = dirPath => fs.mkdirSync(dirPath, { recursive: true })
 
@@ -846,7 +825,7 @@ function copyWithProgress(source, dest) {
 
     printProgress(0, true)
     copyRecursive(source, dest)
-    clearProgressLine()
+    screen.clearProgress()
     return copiedFiles
 }
 
@@ -935,111 +914,104 @@ function syncWithProgress(source, dest) {
 
     printProgress(0, true)
     syncRecursive(source, dest)
-    clearProgressLine()
+    screen.clearProgress()
     return report
 }
 
 async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
-    console.clear()
+    screen.clear()
     printSectionTitle('BACKUP SCRIPT')
-    // CHANGE COLORS
-    console.log(yellowText('[SUMMARY]'))
-    // CHANGE COLORS
-    console.log(purpleText(`- Game: ${game.name}`))
-    // CHANGE COLORS
-    console.log(cyanText(`- Copy: ${doCopy ? 'Yes' : 'No'}`))
+    screen.block(
+        // CHANGE COLORS
+        yellowText('[SUMMARY]'),
+        // CHANGE COLORS
+        purpleText(`- Game: ${game.name}`),
+        // CHANGE COLORS
+        cyanText(`- Copy: ${doCopy ? 'Yes' : 'No'}`)
+    )
 
     if (doCopy) {
         // CHANGE COLORS
-        console.log(yellowText('\n[DELETE PLAN]'))
-        itemsWithStatus.forEach((item, index) => {
+        const actionColors = { DELETE: redText, CREATE: cyanText, KEEP: greenText, ADD: yellowText }
+        screen.block(
             // CHANGE COLORS
-            let color = greenText
-            const action = item.action
-            // CHANGE COLORS
-            if (action === 'DELETE') color = redText
-            // CHANGE COLORS
-            else if (action === 'CREATE') color = cyanText
-            // CHANGE COLORS
-            else if (action === 'KEEP') color = greenText
-            // CHANGE COLORS
-            else if (action === 'ADD') color = yellowText
-            console.log(color(`- [${index + 1}] ${item.type} ${item.displayName} - ${action}`))
-        })
+            yellowText('[DELETE PLAN]'),
+            itemsWithStatus.map((item, index) =>
+                (actionColors[item.action] || greenText)(`- [${index + 1}] ${item.type} ${item.displayName} - ${item.action}`))
+        )
     }
-    // CHANGE COLORS
-    console.log(dimText('\n===========================================\n'))
+    printSeparator()
 
     if (toDelete.length > 0) {
         // CHANGE COLORS
-        console.log(yellowText('[DELETING...]'))
+        screen.block(yellowText('[DELETING...]'))
         for (const item of toDelete) {
             if (fs.existsSync(item.destPath)) {
                 deletePath(item.destPath)
                 // CHANGE COLORS
-                console.log(redText(`- [${item.displayName}] ${'Deleted'}`))
+                screen.add(redText(`- [${item.displayName}] Deleted`))
             } else {
                 // CHANGE COLORS
-                console.log(yellowText(`- [${item.displayName}] Not found`))
+                screen.add(yellowText(`- [${item.displayName}] Not found`))
             }
         }
-        // CHANGE COLORS
-        console.log(dimText('\n===========================================\n'))
+        printSeparator()
     }
 
     if (doCopy) {
         // CHANGE COLORS
-        console.log(yellowText('[COPYING...]\n'))
+        screen.block(yellowText('[COPYING...]'))
         for (const item of itemsWithStatus) {
             if (item.action === 'KEEP') {
                 // CHANGE COLORS
-                console.log(dimText(`[${item.displayName}] Skipped (KEEP)\n`))
+                screen.block(dimText(`[${item.displayName}] Skipped (KEEP)`))
                 continue
             }
 
             if (!fs.existsSync(item.sourcePath)) {
                 // CHANGE COLORS
-                console.log(redText(`[${item.displayName}] ERROR: Source not found`))
+                screen.block(redText(`[${item.displayName}] ERROR: Source not found`))
                 continue
             }
 
             const destDir = path.dirname(item.destPath)
             if (!fs.existsSync(destDir)) makeDirectory(destDir)
 
-            // CHANGE COLORS
-            console.log(purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`))
-            // CHANGE COLORS
-            console.log(cyanText(`    From: ${item.sourcePath}`))
-            // CHANGE COLORS
-            console.log(cyanText(`    To:   ${item.destPath}`))
+            screen.block(
+                // CHANGE COLORS
+                purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`),
+                // CHANGE COLORS
+                cyanText(`    From: ${item.sourcePath}`),
+                // CHANGE COLORS
+                cyanText(`    To:   ${item.destPath}`)
+            )
 
             try {
                 if (item.action === 'ADD') {
                     const report = syncWithProgress(item.sourcePath, item.destPath)
-                    // CHANGE COLORS
-                    console.log(greenText('    [OK] Synced'))
-                    // CHANGE COLORS
-                    console.log(dimText(`    New: ${report.newFiles} | Changed: ${report.changedFiles} | Unchanged: ${report.unchangedFiles} (${report.verifiedByHash} verified by hash)`))
-                    if (report.onlyInBackup > 0) {
+                    screen.add(
                         // CHANGE COLORS
-                        console.log(dimText(`    Only in backup (not touched): ${report.onlyInBackup}`))
-                    }
-                    console.log('')
+                        greenText('    [OK] Synced'),
+                        // CHANGE COLORS
+                        dimText(`    New: ${report.newFiles} | Changed: ${report.changedFiles} | Unchanged: ${report.unchangedFiles} (${report.verifiedByHash} verified by hash)`),
+                        // CHANGE COLORS
+                        report.onlyInBackup > 0 && dimText(`    Only in backup (not touched): ${report.onlyInBackup}`)
+                    )
                 } else {
                     copyWithProgress(item.sourcePath, item.destPath)
                     // CHANGE COLORS
-                    console.log(greenText('    [OK] Copied\n'))
+                    screen.add(greenText('    [OK] Copied'))
                 }
             } catch (err) {
+                screen.clearProgress()
                 // CHANGE COLORS
-                console.log(redText(`    [FAILED] ${err.message}\n`))
+                screen.add(redText(`    [FAILED] ${err.message}`))
             }
         }
     }
 
     // CHANGE COLORS
-    console.log(greenText('[PROCESS FINISHED]'))
-    console.log('')
+    screen.block(greenText('[PROCESS FINISHED]'))
 }
 
 async function askOpenBackupFolder(itemsWithStatus) {
@@ -1067,7 +1039,7 @@ async function askOpenSourceFolder(game) {
                 exec(`explorer "${source.saveBase.replace(/\//g, '\\')}"`)
             } else {
                 // CHANGE COLORS
-                console.log(redText(`    [ERROR] Source folder (saveBase) not found on disk: ${source.saveBase}`))
+                screen.add(redText(`    [ERROR] Source folder (saveBase) not found on disk: ${source.saveBase}`))
             }
         }
     }
@@ -1127,20 +1099,18 @@ async function offerOptiScaler(game) {
     const isInstalled = fs.existsSync(path.join(exeFolder, 'D3D12_Optiscaler'))
     const hasIniFile = fs.existsSync(path.join(exeFolder, 'OptiScaler.ini'))
 
-    // CHANGE COLORS
-    console.log(yellowText('[OPTISCALER] You usually play this game with OptiScaler.'))
-    // CHANGE COLORS
-    console.log(cyanText(`    ${toDisplayPath(exeFolder)}`))
-    if (isInstalled) {
+    screen.block(
         // CHANGE COLORS
-        console.log(greenText('    Already installed.'))
-    }
-    if (hasIniFile) {
+        yellowText('[OPTISCALER] You usually play this game with OptiScaler.'),
         // CHANGE COLORS
-        console.log(dimText('    Your OptiScaler.ini will be kept.'))
-    }
-    // CHANGE COLORS
-    console.log(dimText('    A CMD window will open for the setup. Close the game first.'))
+        cyanText(`    ${toDisplayPath(exeFolder)}`),
+        // CHANGE COLORS
+        isInstalled && greenText('    Already installed.'),
+        // CHANGE COLORS
+        hasIniFile && dimText('    Your OptiScaler.ini will be kept.'),
+        // CHANGE COLORS
+        dimText('    A CMD window will open for the setup. Close the game first.')
+    )
 
     const questionText = isInstalled ? 'Reinstall OptiScaler?' : 'Install OptiScaler?'
     // QUESTIONS / ANSWER
@@ -1169,42 +1139,41 @@ async function offerOptiScaler(game) {
             copyFileKeepingDate(sourcePath, destPath, fs.statSync(sourcePath))
             printProgress(fileIndex + 1)
         })
-        clearProgressLine()
+        screen.clearProgress()
         // CHANGE COLORS
-        console.log(greenText(`    [OK] Copied ${relativePaths.length} files`))
+        screen.block(greenText(`    [OK] Copied ${relativePaths.length} files`))
 
         // CHANGE COLORS
-        console.log(dimText('    Waiting for the setup window to close...'))
+        screen.add(dimText('    Waiting for the setup window to close...'))
         runOptiScalerSetup(exeFolder)
         // CHANGE COLORS
-        console.log(greenText('    [OK] Setup window closed'))
+        screen.add(greenText('    [OK] Setup window closed'))
     } catch (err) {
         // CHANGE COLORS
-        console.log(redText(`\n    [FAILED] ${err.message}`))
+        screen.clearProgress()
+        // CHANGE COLORS
+        screen.block(redText(`    [FAILED] ${err.message}`))
     }
     return true
 }
 
 async function runInstall(game) {
-    console.clear()
+    screen.clear()
     printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
 
     const skipFolderCheck = appState.isTestEnvironment || CONFIG.SKIP_GAME_FOLDER_CHECK
     const missingBases = skipFolderCheck ? [] : game.sources.filter(source => !fs.existsSync(source.saveBase))
 
     if (missingBases.length > 0) {
-        for (const source of missingBases) {
-            // CHANGE COLORS
-            console.log(redText(`[ERROR] Game folder not found: ${toDisplayPath(source.saveBase)}`))
-        }
+        // CHANGE COLORS
+        screen.block(missingBases.map(source => redText(`[ERROR] Game folder not found: ${toDisplayPath(source.saveBase)}`)))
         // QUESTIONS / ANSWER
         await waitOrBack('Press enter to return to the game list...')
         return 'BACK'
     }
 
     // CHANGE COLORS
-    console.log(yellowText('[CHECKING FILES]'))
-    console.log('')
+    screen.block(yellowText('[CHECKING FILES]'))
 
     const itemsToInstall = []
     const totals = { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0 }
@@ -1214,19 +1183,18 @@ async function runInstall(game) {
         const { storedPath, gamePath, displayName } = getInstallPaths(game, item)
 
         if (item.sourceIndex !== previousSourceIndex) {
-            if (previousSourceIndex !== -1) console.log('')
             previousSourceIndex = item.sourceIndex
             // CHANGE COLORS
-            console.log(cyanText(toDisplayPath(gamePath.slice(0, gamePath.length - path.normalize(item.targetPath).length))))
+            screen.block(cyanText(toDisplayPath(gamePath.slice(0, gamePath.length - path.normalize(item.targetPath).length))))
         }
 
         const label = `    [${index + 1}] [${item.type.toUpperCase()}] ${displayName}`
 
         if (!checkIfItemHasContent(storedPath, item.type)) {
             // CHANGE COLORS
-            console.log(redText(`${label} - NOT IN BACKUP (skip)`))
+            screen.add(redText(`${label} - NOT IN BACKUP (skip)`))
             // CHANGE COLORS
-            console.log(dimText(`        ${toDisplayPath(storedPath)}`))
+            screen.add(dimText(`        ${toDisplayPath(storedPath)}`))
             return
         }
 
@@ -1235,7 +1203,7 @@ async function runInstall(game) {
             report = analyzeInstall(storedPath, gamePath, { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0 })
         } catch (err) {
             // CHANGE COLORS
-            console.log(redText(`${label} - CAN'T CHECK (skip): ${err.message}`))
+            screen.add(redText(`${label} - CAN'T CHECK (skip): ${err.message}`))
             return
         }
 
@@ -1243,23 +1211,21 @@ async function runInstall(game) {
 
         if (report.newFiles + report.changedFiles === 0) {
             // CHANGE COLORS
-            console.log(greenText(`${label} - UP TO DATE`))
+            screen.add(greenText(`${label} - UP TO DATE`))
             return
         }
 
         itemsToInstall.push({ type: item.type, storedPath, gamePath, displayName })
         // CHANGE COLORS
-        console.log(yellowText(`${label} - New: ${report.newFiles} | Replace: ${report.changedFiles}`))
+        screen.add(yellowText(`${label} - New: ${report.newFiles} | Replace: ${report.changedFiles}`))
     })
 
-    // CHANGE COLORS
-    console.log(dimText('\n===========================================\n'))
-    console.log(`New: ${totals.newFiles} | Replace: ${totals.changedFiles} | Unchanged: ${totals.unchangedFiles}`)
-    if (totals.newerInGame > 0) {
+    printSeparator()
+    screen.block(
+        `New: ${totals.newFiles} | Replace: ${totals.changedFiles} | Unchanged: ${totals.unchangedFiles}`,
         // CHANGE COLORS
-        console.log(redText(`[WARNING] ${totals.newerInGame} file(s) to replace are NEWER in the game folder than in the backup.`))
-    }
-    console.log('')
+        totals.newerInGame > 0 && redText(`[WARNING] ${totals.newerInGame} file(s) to replace are NEWER in the game folder than in the backup.`)
+    )
 
     const optiResult = await offerOptiScaler(game)
     if (optiResult === 'BACK') return 'BACK'
@@ -1273,8 +1239,7 @@ async function runInstall(game) {
             installItems(game, itemsToInstall)
         } else {
             // CHANGE COLORS
-            console.log('')
-            console.log(greenText('Everything is already up to date.'))
+            screen.block(greenText('Everything is already up to date.'))
         }
     }
 
@@ -1284,41 +1249,41 @@ async function runInstall(game) {
 }
 
 function installItems(game, itemsToInstall) {
-    console.clear()
+    screen.clear()
     printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
 
     let failedCount = 0
     // CHANGE COLORS
-    console.log(yellowText('[INSTALLING...]\n'))
+    screen.block(yellowText('[INSTALLING...]'))
 
     for (const item of itemsToInstall) {
-        // CHANGE COLORS
-        console.log(purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`))
-        // CHANGE COLORS
-        console.log(cyanText(`    From: ${toDisplayPath(item.storedPath)}`))
-        // CHANGE COLORS
-        console.log(cyanText(`    To:   ${toDisplayPath(item.gamePath)}`))
+        screen.block(
+            // CHANGE COLORS
+            purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`),
+            // CHANGE COLORS
+            cyanText(`    From: ${toDisplayPath(item.storedPath)}`),
+            // CHANGE COLORS
+            cyanText(`    To:   ${toDisplayPath(item.gamePath)}`)
+        )
 
         try {
             const report = syncWithProgress(item.storedPath, item.gamePath)
-            // CHANGE COLORS
-            console.log(greenText('    [OK] Installed'))
-            // CHANGE COLORS
-            console.log(dimText(`    New: ${report.newFiles} | Replaced: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}\n`))
+            screen.add(
+                // CHANGE COLORS
+                greenText('    [OK] Installed'),
+                // CHANGE COLORS
+                dimText(`    New: ${report.newFiles} | Replaced: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}`)
+            )
         } catch (err) {
             failedCount++
+            screen.clearProgress()
             // CHANGE COLORS
-            console.log(redText(`\n    [FAILED] ${err.message}\n`))
+            screen.add(redText(`    [FAILED] ${err.message}`))
         }
     }
 
-    if (failedCount > 0) {
-        // CHANGE COLORS
-        console.log(redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`))
-    } else {
-        // CHANGE COLORS
-        console.log(greenText('[PROCESS FINISHED]'))
-    }
+    // CHANGE COLORS
+    screen.block(failedCount > 0 ? redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`) : greenText('[PROCESS FINISHED]'))
 }
 
 async function runBackup(game) {
@@ -1347,7 +1312,7 @@ async function runBackup(game) {
 }
 
 async function runDeleteTestFolder() {
-    console.clear()
+    screen.clear()
     printSectionTitle('DELETE TEST FOLDER')
 
     const testRoot = path.resolve(CONFIG.TEST_ROOT_PATH)
@@ -1357,24 +1322,24 @@ async function runDeleteTestFolder() {
         || (userProfile !== null && (testRoot === userProfile || testRoot === path.join(userProfile, 'Desktop')))
 
     // CHANGE COLORS
-    console.log(cyanText(toDisplayPath(testRoot)))
+    screen.block(cyanText(toDisplayPath(testRoot)))
 
     if (isDangerousFolder) {
         // CHANGE COLORS
-        console.log(redText('[ERROR] TEST_ROOT_PATH points to a drive, your user folder or your Desktop. Refusing to delete it.'))
+        screen.block(redText('[ERROR] TEST_ROOT_PATH points to a drive, your user folder or your Desktop. Refusing to delete it.'))
     } else if (!fs.existsSync(testRoot)) {
         // CHANGE COLORS
-        console.log(dimText('The test folder does not exist. Nothing to delete.'))
+        screen.block(dimText('The test folder does not exist. Nothing to delete.'))
     } else {
         const fileCount = countFiles(testRoot)
         // CHANGE COLORS
-        console.log(yellowText(`This deletes the whole test folder (${fileCount} file${fileCount === 1 ? '' : 's'}). Official game files are not touched.`))
+        screen.block(yellowText(`This deletes the whole test folder (${fileCount} file${fileCount === 1 ? '' : 's'}). Official game files are not touched.`))
         // QUESTIONS / ANSWER
         // CHANGE COLORS
         const answer = await askYesNoKey(yellowText('Delete the test folder?'), 'n')
         if (answer === null) {
             // CHANGE COLORS
-            console.log(dimText('Delete cancelled.'))
+            screen.block(dimText('Delete cancelled.'))
             await waitOrBack('Press enter to return to the menu...')
             return
         }
@@ -1382,14 +1347,14 @@ async function runDeleteTestFolder() {
             try {
                 deletePath(testRoot)
                 // CHANGE COLORS
-                console.log(greenText('[OK] Test folder deleted'))
+                screen.block(greenText('[OK] Test folder deleted'))
             } catch (err) {
                 // CHANGE COLORS
-                console.log(redText(`[FAILED] ${err.message}`))
+                screen.block(redText(`[FAILED] ${err.message}`))
             }
         } else {
             // CHANGE COLORS
-            console.log(dimText('Delete cancelled.'))
+            screen.block(dimText('Delete cancelled.'))
         }
     }
 
@@ -1427,7 +1392,7 @@ async function runMenuCycle() {
             if (result !== 'BACK') break
         }
     }
-    console.log('')
+    screen.end()
 }
 
 async function main() {
@@ -1435,8 +1400,8 @@ async function main() {
         await runMenuCycle()
     } catch (err) {
         // CHANGE COLORS
-        console.error(redText(`\nErro inesperado: ${err.message}`))
-        console.log('')
+        screen.block(redText(`Erro inesperado: ${err.message}`))
+        screen.end()
         process.exit(1)
     }
 }
