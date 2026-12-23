@@ -288,6 +288,7 @@
             "folderName": "Palworld",
             "isMod": true,
             "lastWorkingPatch": "1.0",
+            "optiScalerPath": "E:/Programas/Steam/steamapps/common/Palworld/Pal/Binaries/Win64",
             "sources": [
                 {
                     "saveBase": "E:/Programas/Steam/steamapps/common/Palworld",
@@ -343,6 +344,7 @@
             "categories": ["mods", "configs"],
             "folderName": "Clair Obscur Expedition 33",
             "isMod": true,
+            "optiScalerPath": "E:/Programas/Steam/steamapps/common/Expedition 33/Sandfall/Binaries/Win64",
             "sources": [
                 {
                     "saveBase": "E:/Programas/Steam/steamapps/common/Expedition 33",
