@@ -22,7 +22,12 @@
                 {
                     "saveBase": "E:/Programas",
                     "items": [
-                        { "type": "folder", "targetPath": "Steam/userdata/295657477/870780/remote" }
+                        {
+                            "type": "folder",
+                            "targetPath": "Steam/userdata/295657477/870780/remote",
+                            "restartKeep": ["preferences_data"],
+                            "otherSavesFolder": "Other Saves"
+                        }
                     ]
                 }
             ]

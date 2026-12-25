@@ -56,6 +56,7 @@
 'use strict'
 const fs = require('fs')
 const path = require('path')
+const os = require('os')
 const crypto = require('crypto')
 const util = require('util')
 const readline = require('readline')
@@ -310,6 +311,17 @@ function normalizeGame(game) {
         source.items.forEach((item, itemIndex) => {
             if (item.saveBase !== undefined) {
                 failDatabase(`${sourceLabel}, item #${itemIndex + 1}: "saveBase" inside an item is no longer supported. Create another source with that "saveBase" instead.`)
+            }
+            if (item.restartKeep !== undefined) {
+                const isValidList = Array.isArray(item.restartKeep) && item.restartKeep.every(entry =>
+                    typeof entry === 'string' && entry.trim() !== '' && !path.isAbsolute(entry) && !entry.split(/[\\/]/).includes('..'))
+                if (!isValidList || String(item.type).toLowerCase() !== 'folder') {
+                    failDatabase(`${sourceLabel}, item #${itemIndex + 1}: "restartKeep" must be a list of relative paths, on a "folder" item.`)
+                }
+            }
+            const otherSaves = item.otherSavesFolder
+            if (otherSaves !== undefined && (typeof otherSaves !== 'string' || otherSaves.trim() === '' || path.isAbsolute(otherSaves) || otherSaves.split(/[\\/]/).includes('..'))) {
+                failDatabase(`${sourceLabel}, item #${itemIndex + 1}: "otherSavesFolder" must be a folder path inside the game folder, like "Other Saves" (no ".." and no full paths).`)
             }
             items.push({ ...item, sourceSaveBase, sourceIndex, backupFolder: source.backupFolder })
         })
@@ -1014,36 +1026,359 @@ async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
     screen.block(greenText('[PROCESS FINISHED]'))
 }
 
-async function askOpenBackupFolder(itemsWithStatus) {
+// Pasta comum mais funda de uma lista de pastas
+function getCommonFolder(folders) {
+    let commonParts = folders[0].split(path.sep)
+    for (const folder of folders.slice(1)) {
+        const parts = folder.split(path.sep)
+        let length = 0
+        while (length < commonParts.length && commonParts[length] === parts[length]) length++
+        commonParts = commonParts.slice(0, length)
+    }
+    return path.resolve(commonParts.join(path.sep) + path.sep)
+}
+
+// Abre a pasta no Explorador. Devolve a mensagem de erro se a pasta não existir
+function openInExplorer(folder) {
+    // CHANGE COLORS
+    if (!fs.existsSync(folder)) return redText(`[ERROR] Folder not found: ${toDisplayPath(folder)}`)
+    exec(`explorer "${folder.replace(/\//g, '\\')}"`)
+    return null
+}
+
+// Uma pasta por source. No install em Test Environment abre a cópia de teste do jogo
+function openGameFolders(game, mode) {
+    const useMirror = appState.isTestEnvironment && isInstallMode(mode)
+
+    return game.sources.map((source, sourceIndex) => {
+        const folders = game.items
+            .filter(item => item.sourceIndex === sourceIndex)
+            .map(item => {
+                const itemPath = useMirror
+                    ? path.resolve(getMirrorPath(item.sourceSaveBase, item.targetPath))
+                    : path.resolve(item.sourceSaveBase, item.targetPath)
+                return item.type.toLowerCase() === 'folder' ? itemPath : path.dirname(itemPath)
+            })
+        return openInExplorer(getCommonFolder(folders))
+    }).filter(Boolean)
+}
+
+function openBackupFolder(game, mode) {
+    const folders = game.items.map(item => path.resolve(getItemPaths(game, item, isInstallMode(mode)).repoBase))
+    return [openInExplorer(getCommonFolder(folders))].filter(Boolean)
+}
+
+// ===== RECOMEÇAR / RESTAURAR SAVE (items com "restartKeep") =====
+
+const OTHER_SAVES_FOLDER = 'Other Saves'
+const TAR_COMMAND = process.platform === 'win32'
+    ? path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'tar.exe')
+    : 'bsdtar'
+
+function runTar(args) {
+    const result = spawnSync(TAR_COMMAND, args, { windowsHide: true, encoding: 'utf8' })
+    if (result.error) throw result.error
+    if (result.status !== 0) throw new Error(`tar failed: ${result.stderr.trim()}`)
+}
+
+// Todos os ficheiros da pasta, com caminhos relativos separados por "/"
+function listRelativeFiles(rootFolder, relativeFolder = '') {
+    return fs.readdirSync(path.join(rootFolder, relativeFolder), { withFileTypes: true }).flatMap(entry => {
+        const relativePath = relativeFolder ? `${relativeFolder}/${entry.name}` : entry.name
+        return entry.isDirectory() ? listRelativeFiles(rootFolder, relativePath) : [relativePath]
+    })
+}
+
+// Ficheiros do save atual: sem a antiga save_backups, sem arquivos soltos na raiz e sem o que está em restartKeep
+function listCurrentSaveFiles(saveFolder, keepList) {
+    const keptPaths = ['save_backups', ...keepList]
+        .map(entry => entry.replace(/\\/g, '/').replace(/^\.\/|\/+$/g, '').toLowerCase())
+
+    return listRelativeFiles(saveFolder).filter(relativePath => {
+        const lowerPath = relativePath.toLowerCase()
+        if (/^[^/]+\.(zip|7z)$/.test(lowerPath)) return false
+        return !keptPaths.some(kept => lowerPath === kept || lowerPath.startsWith(`${kept}/`))
+    })
+}
+
+function copyFiles(fromFolder, toFolder, relativePaths) {
+    for (const relativePath of relativePaths) {
+        const destPath = path.join(toFolder, relativePath)
+        fs.mkdirSync(path.dirname(destPath), { recursive: true })
+        fs.cpSync(path.join(fromFolder, relativePath), destPath, { preserveTimestamps: true })
+    }
+}
+
+function withTempFolder(work) {
+    const tempFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'save_backup_'))
+    try {
+        return work(tempFolder)
+    } finally {
+        fs.rmSync(tempFolder, { recursive: true, force: true })
+    }
+}
+
+// Cria o .zip e confirma ficheiro a ficheiro. Devolve o caminho do .zip
+// Pasta dos .zip: pasta do jogo no GitHub (ou de teste) + "otherSavesFolder" (por defeito "Other Saves")
+function getOtherSavesFolder(game, item) {
+    return path.resolve(getItemPaths(game, item).repoBase, item.otherSavesFolder || OTHER_SAVES_FOLDER)
+}
+
+// Data tirada do nome do .zip (dia_mês_ano_HHhMM), para ordenar a lista
+function getZipSortKey(fileName) {
+    const match = fileName.match(/(\d{2})_(\d{2})_(\d{4})_(\d{2})h(\d{2})/)
+    if (!match) return ''
+    const [, day, month, year, hour, minute] = match
+    return `${year}${month}${day}${hour}${minute}`
+}
+
+function createSaveZip(saveFolder, relativePaths, backupsFolder, namePrefix) {
+    const twoDigits = number => String(number).padStart(2, '0')
+    const now = new Date()
+    const date = `${twoDigits(now.getDate())}_${twoDigits(now.getMonth() + 1)}_${now.getFullYear()}`
+    const time = `${twoDigits(now.getHours())}h${twoDigits(now.getMinutes())}`
+    fs.mkdirSync(backupsFolder, { recursive: true })
+
+    const baseName = `${namePrefix}_${date}_${time}`
+    let zipPath = path.join(backupsFolder, `${baseName}.zip`)
+    for (let copyNumber = 2; fs.existsSync(zipPath); copyNumber++) {
+        zipPath = path.join(backupsFolder, `${baseName}_${copyNumber}.zip`)
+    }
+
+    return withTempFolder(tempFolder => {
+        const stagingFolder = path.join(tempFolder, 'files')
+        const checkFolder = path.join(tempFolder, 'check')
+        const tempZip = path.join(tempFolder, 'save.zip')
+        fs.mkdirSync(checkFolder)
+        copyFiles(saveFolder, stagingFolder, relativePaths)
+
+        runTar(['-a', '-c', '-f', tempZip, '-C', stagingFolder, '--', ...fs.readdirSync(stagingFolder)])
+        runTar(['-x', '-f', tempZip, '-C', checkFolder])
+
+        for (const relativePath of relativePaths) {
+            const original = fs.readFileSync(path.join(saveFolder, relativePath))
+            const extracted = path.join(checkFolder, relativePath)
+            if (!fs.existsSync(extracted) || !fs.readFileSync(extracted).equals(original)) {
+                throw new Error(`Zip check failed: ${relativePath}`)
+            }
+        }
+        fs.copyFileSync(tempZip, zipPath)
+        if (!fs.readFileSync(zipPath).equals(fs.readFileSync(tempZip))) throw new Error('Zip check failed after copy')
+        return zipPath
+    })
+}
+
+// Apaga só os ficheiros dados e as pastas que ficarem vazias por causa disso
+function deleteSaveFiles(saveFolder, relativePaths) {
+    for (const relativePath of relativePaths) {
+        fs.rmSync(path.join(saveFolder, relativePath), { force: true })
+
+        let parentFolder = path.posix.dirname(relativePath)
+        while (parentFolder !== '.') {
+            const fullFolder = path.join(saveFolder, parentFolder)
+            if (fs.existsSync(fullFolder)) {
+                if (fs.readdirSync(fullFolder).length > 0) break
+                fs.rmdirSync(fullFolder)
+            }
+            parentFolder = path.posix.dirname(parentFolder)
+        }
+    }
+}
+
+// Pasta do save. Em Test Environment é uma cópia (criada na primeira vez)
+function getSaveFolder(item) {
+    const officialFolder = path.resolve(item.sourceSaveBase, item.targetPath)
+    if (!appState.isTestEnvironment) return officialFolder
+
+    const mirrorFolder = path.resolve(getMirrorPath(item.sourceSaveBase, item.targetPath))
+    if (!fs.existsSync(mirrorFolder) && fs.existsSync(officialFolder)) {
+        fs.cpSync(officialFolder, mirrorFolder, { recursive: true, preserveTimestamps: true })
+    }
+    return mirrorFolder
+}
+
+async function confirmSaveChange() {
+    screen.block(
+        // CHANGE COLORS
+        redText('[WARNING] Close the game and turn OFF Steam Cloud for it first.'),
+        // CHANGE COLORS
+        dimText('    Otherwise Steam can bring the old save back.')
+    )
     // QUESTIONS / ANSWER
     // CHANGE COLORS
-    const openFolder = await askYesNoKey(yellowText('Open backup folder?'), 'n')
-    if (openFolder === null) return 'BACK'
-    if (openFolder) {
-        const isModItem = itemsWithStatus[0].isMod !== undefined ? itemsWithStatus[0].isMod : itemsWithStatus[0]._gameIsMod
-        const baseDest = getBaseDest(isModItem)
-        const finalRepoBase = itemsWithStatus[0]?.repoBase || baseDest
-        exec(`explorer "${finalRepoBase.replace(/\//g, '\\')}"`)
+    return askYesNoKey(yellowText('Continue?'), 'n')
+}
+
+// Guarda o save atual num .zip; com shouldDelete também o apaga da pasta do save
+function archiveCurrentSave({ saveFolder, keepList, backupsFolder, namePrefix, shouldDelete }) {
+    const currentFiles = listCurrentSaveFiles(saveFolder, keepList)
+    if (currentFiles.length === 0) {
+        // CHANGE COLORS
+        screen.block(dimText('No current save files to back up.'))
+        return
+    }
+    const zipPath = createSaveZip(saveFolder, currentFiles, backupsFolder, namePrefix)
+    // CHANGE COLORS
+    screen.block(greenText(`[OK] ${currentFiles.length} file(s) saved to:`), cyanText(`    ${toDisplayPath(zipPath)}`))
+    if (!shouldDelete) return
+    deleteSaveFiles(saveFolder, currentFiles)
+    // CHANGE COLORS
+    screen.add(greenText('[OK] Current save removed'))
+}
+
+function archiveRestartItems(game, shouldDelete) {
+    for (const item of game.items.filter(entry => entry.restartKeep !== undefined)) {
+        try {
+            const saveFolder = getSaveFolder(item)
+            if (!fs.existsSync(saveFolder)) throw new Error(`Save folder not found: ${toDisplayPath(saveFolder)}`)
+            archiveCurrentSave({
+                saveFolder,
+                keepList: item.restartKeep,
+                backupsFolder: getOtherSavesFolder(game, item),
+                namePrefix: 'save',
+                shouldDelete
+            })
+        } catch (err) {
+            // CHANGE COLORS
+            screen.block(redText(`[FAILED] ${err.message}`))
+        }
+    }
+}
+
+async function runSaveCopy(game) {
+    screen.clear()
+    printSectionTitle(`SAVE A COPY - ${game.name.toUpperCase()}`)
+    archiveRestartItems(game, false)
+    return true
+}
+
+async function runRestartSave(game) {
+    screen.clear()
+    printSectionTitle(`SAVE AND RESTART - ${game.name.toUpperCase()}`)
+    const answer = await confirmSaveChange()
+    if (!answer) return 'BACK'
+    archiveRestartItems(game, true)
+    return true
+}
+
+async function runRestoreSave(game) {
+    const restartItems = game.items.filter(item => item.restartKeep !== undefined)
+    const drawScreen = () => {
+        screen.clear()
+        printSectionTitle(`RESTORE SAVE - ${game.name.toUpperCase()}`)
+    }
+
+    let zipOptions
+    try {
+        zipOptions = restartItems.flatMap(item => {
+            const saveFolder = getSaveFolder(item)
+            const backupsFolder = getOtherSavesFolder(game, item)
+            if (!fs.existsSync(backupsFolder)) return []
+            return fs.readdirSync(backupsFolder)
+                .filter(fileName => fileName.toLowerCase().endsWith('.zip'))
+                .sort((first, second) => getZipSortKey(second).localeCompare(getZipSortKey(first)) || second.localeCompare(first))
+                .map(fileName => ({ item, saveFolder, backupsFolder, fileName }))
+        })
+    } catch (err) {
+        drawScreen()
+        // CHANGE COLORS
+        screen.block(redText(`[FAILED] ${err.message}`))
+        return true
+    }
+
+    if (zipOptions.length === 0) {
+        drawScreen()
+        // CHANGE COLORS
+        screen.block(dimText('No saved backups yet.'))
+        return true
+    }
+
+    const chosenZip = await askChoiceWithArrows({
+        drawScreen,
+        // CHANGE COLORS
+        heading: yellowText('[SAVED BACKUPS]'),
+        options: zipOptions,
+        // CHANGE COLORS
+        renderOption: (option, isSelected) => isSelected ? greenText(`> ${option.fileName}`) : `  ${option.fileName}`,
+        // CHANGE COLORS
+        hintText: dimText('Up/Down = move | Enter = select | Esc = back')
+    })
+    if (!chosenZip) return 'BACK'
+
+    const answer = await confirmSaveChange()
+    if (!answer) return 'BACK'
+
+    const { item, saveFolder, backupsFolder, fileName } = chosenZip
+    try {
+        withTempFolder(tempFolder => {
+            // extrai primeiro: se o .zip estiver estragado, o save atual não é tocado
+            runTar(['-x', '-f', path.join(backupsFolder, fileName), '-C', tempFolder])
+            const restoredFiles = listCurrentSaveFiles(tempFolder, item.restartKeep)
+            if (restoredFiles.length === 0) throw new Error('This zip has no save files.')
+
+            archiveCurrentSave({ saveFolder, keepList: item.restartKeep, backupsFolder, namePrefix: 'current_save', shouldDelete: true })
+            copyFiles(tempFolder, saveFolder, restoredFiles)
+            // CHANGE COLORS
+            screen.block(greenText(`[OK] Restored ${restoredFiles.length} file(s) from ${fileName}`))
+        })
+    } catch (err) {
+        // CHANGE COLORS
+        screen.block(redText(`[FAILED] ${err.message}`))
     }
     return true
 }
 
-async function askOpenSourceFolder(game) {
-    // QUESTIONS / ANSWER
-    // CHANGE COLORS
-    const openSource = await askYesNoKey(yellowText('Open save/mod/config folder?'), 'n')
-    if (openSource === null) return 'BACK'
-    if (openSource) {
-        for (const source of game.sources) {
-            if (fs.existsSync(source.saveBase)) {
-                exec(`explorer "${source.saveBase.replace(/\//g, '\\')}"`)
-            } else {
+// Mini menu do jogo escolhido. Esc volta à lista de jogos
+async function runGameMenu(mode, game) {
+    const folderName = isSavesMode(mode) ? 'save' : 'mods/configs'
+    let actionLabel = isSavesMode(mode) ? 'Back up save' : 'Back up mods/configs'
+    if (isInstallMode(mode)) actionLabel = isSavesMode(mode) ? 'Install backup to game' : 'Install mods/configs to game'
+
+    const options = [
+        { key: 'action', label: actionLabel },
+        { key: 'game_folder', label: `Open ${folderName} folder` },
+        { key: 'backup_folder', label: 'Open backup folder' }
+    ]
+    if (isSavesMode(mode) && game.items.some(item => item.restartKeep !== undefined)) {
+        options.push(
+            { key: 'copy', label: 'Save a copy' },
+            { key: 'restart', label: 'Save and restart' },
+            { key: 'restore', label: 'Restore a saved backup' }
+        )
+    }
+    let errorMessages = []
+
+    while (true) {
+        const chosenOption = await askChoiceWithArrows({
+            drawScreen: () => {
+                screen.clear()
                 // CHANGE COLORS
-                screen.add(redText(`    [ERROR] Source folder (saveBase) not found on disk: ${source.saveBase}`))
-            }
+                printMainTitle(purpleText(MENU_TEXTS[mode].subtitle))
+                screen.block(errorMessages)
+            },
+            // CHANGE COLORS
+            heading: yellowText(`[${game.name.toUpperCase()}]`),
+            options,
+            // CHANGE COLORS
+            renderOption: (option, isSelected) => isSelected ? greenText(`> ${option.label}`) : `  ${option.label}`,
+            // CHANGE COLORS
+            hintText: dimText('Up/Down = move | Enter = select | Esc = back')
+        })
+        if (!chosenOption) return
+
+        errorMessages = []
+        if (chosenOption.key === 'game_folder') errorMessages = openGameFolders(game, mode)
+        else if (chosenOption.key === 'backup_folder') errorMessages = openBackupFolder(game, mode)
+        else {
+            let runAction = isInstallMode(mode) ? runInstall : runBackup
+            if (chosenOption.key === 'copy') runAction = runSaveCopy
+            if (chosenOption.key === 'restart') runAction = runRestartSave
+            if (chosenOption.key === 'restore') runAction = runRestoreSave
+            const result = await runAction(game)
+            // QUESTIONS / ANSWER
+            if (result !== 'BACK') await waitOrBack('Press enter to return to the menu...')
         }
     }
-    return true
 }
 
 function getInstallPaths(game, item) {
@@ -1242,9 +1577,6 @@ async function runInstall(game) {
             screen.block(greenText('Everything is already up to date.'))
         }
     }
-
-    const openResult = await askOpenSourceFolder(game)
-    if (openResult === 'BACK') return 'BACK'
     return true
 }
 
@@ -1302,12 +1634,6 @@ async function runBackup(game) {
 
     await executeBackup(game, itemsWithStatus, toDelete, doCopy)
 
-    itemsWithStatus.forEach(item => item._gameIsMod = game.isMod)
-
-    const openBackupResult = await askOpenBackupFolder(itemsWithStatus)
-    if (openBackupResult === 'BACK') return 'BACK'
-    const openSourceResult = await askOpenSourceFolder(game)
-    if (openSourceResult === 'BACK') return 'BACK'
     return true
 }
 
@@ -1387,9 +1713,7 @@ async function runMenuCycle() {
         while (true) {
             const game = await askGame(mode)
             if (!game) break
-
-            const result = isInstallMode(mode) ? await runInstall(game) : await runBackup(game)
-            if (result !== 'BACK') break
+            await runGameMenu(mode, game)
         }
     }
     screen.end()
