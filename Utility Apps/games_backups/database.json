@@ -371,7 +371,8 @@
                 {
                     "saveBase": "E:/Programas/Steam/steamapps/common/Satisfactory",
                     "items": [
-                        { "type": "folder", "targetPath": "FactoryGame/Configs", "subFolder": "MODDED/CONFIGS" }
+                        { "type": "folder", "targetPath": "FactoryGame/Configs", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "folder", "targetPath": "FactoryGame/Mods/ChouKpopModify", "subFolder": "MODDED/MODS" }
                     ]
                 },
                 {

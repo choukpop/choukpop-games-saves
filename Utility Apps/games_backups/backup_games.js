@@ -1261,6 +1261,30 @@ async function runRestartSave(game) {
     return true
 }
 
+async function runDeleteCurrentSave(game) {
+    screen.clear()
+    printSectionTitle(`DELETE CURRENT SAVE - ${game.name.toUpperCase()}`)
+    // CHANGE COLORS
+    screen.block(redText('[WARNING] This deletes the current save WITHOUT making a backup.'))
+    const answer = await confirmSaveChange()
+    if (!answer) return 'BACK'
+
+    for (const item of game.items.filter(entry => entry.restartKeep !== undefined)) {
+        try {
+            const saveFolder = getSaveFolder(item)
+            if (!fs.existsSync(saveFolder)) throw new Error(`Save folder not found: ${toDisplayPath(saveFolder)}`)
+            const currentFiles = listCurrentSaveFiles(saveFolder, item.restartKeep)
+            deleteSaveFiles(saveFolder, currentFiles)
+            // CHANGE COLORS
+            screen.block(greenText(`[OK] ${currentFiles.length} file(s) deleted`))
+        } catch (err) {
+            // CHANGE COLORS
+            screen.block(redText(`[FAILED] ${err.message}`))
+        }
+    }
+    return true
+}
+
 async function runRestoreSave(game) {
     const restartItems = game.items.filter(item => item.restartKeep !== undefined)
     const drawScreen = () => {
@@ -1343,7 +1367,8 @@ async function runGameMenu(mode, game) {
         options.push(
             { key: 'copy', label: 'Save a copy' },
             { key: 'restart', label: 'Save and restart' },
-            { key: 'restore', label: 'Restore a saved backup' }
+            { key: 'restore', label: 'Restore a saved backup' },
+            { key: 'delete_save', label: 'Delete current save (no backup)' }
         )
     }
     let errorMessages = []
@@ -1374,6 +1399,7 @@ async function runGameMenu(mode, game) {
             if (chosenOption.key === 'copy') runAction = runSaveCopy
             if (chosenOption.key === 'restart') runAction = runRestartSave
             if (chosenOption.key === 'restore') runAction = runRestoreSave
+            if (chosenOption.key === 'delete_save') runAction = runDeleteCurrentSave
             const result = await runAction(game)
             // QUESTIONS / ANSWER
             if (result !== 'BACK') await waitOrBack('Press enter to return to the menu...')
