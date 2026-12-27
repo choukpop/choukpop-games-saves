@@ -1352,6 +1352,55 @@ async function runRestoreSave(game) {
     return true
 }
 
+// Compara o oficial com o backup e só copia o que é novo ou diferente. Nunca apaga
+async function runReplaceChanged(game) {
+    screen.clear()
+    printSectionTitle(`REPLACE CHANGED FILES - ${game.name.toUpperCase()}`)
+    const totals = { newFiles: 0, changedFiles: 0, unchangedFiles: 0, failed: 0 }
+
+    for (const item of game.items) {
+        const { sourcePath, destPath, displayName } = getItemPaths(game, item)
+        // CHANGE COLORS
+        screen.block(purpleText(`[${item.type.toUpperCase()}] ${displayName}`))
+
+        if (!fs.existsSync(sourcePath)) {
+            totals.failed++
+            // CHANGE COLORS
+            screen.add(redText(`    [ERROR] Source not found: ${toDisplayPath(sourcePath)}`))
+            continue
+        }
+
+        try {
+            makeDirectory(path.dirname(destPath))
+            const report = syncWithProgress(sourcePath, destPath)
+            screen.clearProgress()
+            totals.newFiles += report.newFiles
+            totals.changedFiles += report.changedFiles
+            totals.unchangedFiles += report.unchangedFiles
+
+            const hasChanges = report.newFiles + report.changedFiles > 0
+            screen.add(hasChanges
+                // CHANGE COLORS
+                ? yellowText(`    [UPDATED] New: ${report.newFiles} | Replaced: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}`)
+                // CHANGE COLORS
+                : greenText('    [OK] Up to date'))
+        } catch (err) {
+            totals.failed++
+            screen.clearProgress()
+            // CHANGE COLORS
+            screen.add(redText(`    [FAILED] ${err.message}`))
+        }
+    }
+
+    printSeparator()
+    screen.block(
+        `New: ${totals.newFiles} | Replaced: ${totals.changedFiles} | Unchanged: ${totals.unchangedFiles}`,
+        // CHANGE COLORS
+        totals.failed > 0 && redText(`[WARNING] ${totals.failed} item(s) with errors.`)
+    )
+    return true
+}
+
 // Mini menu do jogo escolhido. Esc volta à lista de jogos
 async function runGameMenu(mode, game) {
     const folderName = isSavesMode(mode) ? 'save' : 'mods/configs'
@@ -1363,6 +1412,9 @@ async function runGameMenu(mode, game) {
         { key: 'game_folder', label: `Open ${folderName} folder` },
         { key: 'backup_folder', label: 'Open backup folder' }
     ]
+    if (!isInstallMode(mode)) {
+        options.splice(1, 0, { key: 'replace_changed', label: `Replace changed ${folderName} files in backup` })
+    }
     if (isSavesMode(mode) && game.items.some(item => item.restartKeep !== undefined)) {
         options.push(
             { key: 'copy', label: 'Save a copy' },
@@ -1396,6 +1448,7 @@ async function runGameMenu(mode, game) {
         else if (chosenOption.key === 'backup_folder') errorMessages = openBackupFolder(game, mode)
         else {
             let runAction = isInstallMode(mode) ? runInstall : runBackup
+            if (chosenOption.key === 'replace_changed') runAction = runReplaceChanged
             if (chosenOption.key === 'copy') runAction = runSaveCopy
             if (chosenOption.key === 'restart') runAction = runRestartSave
             if (chosenOption.key === 'restore') runAction = runRestoreSave
