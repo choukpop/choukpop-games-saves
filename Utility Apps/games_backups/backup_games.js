@@ -32,17 +32,23 @@
  * LISTAS DO DATABASE: "games" (saves) e "mods_configs" (mods/configs).
  *
  * NAVEGAÇÃO: ↑/↓ mover | Home/End | Enter escolher | Esc/Backspace voltar | Ctrl+C sair
+ * LISTAS DE ITENS: Espaço marca/desmarca | A todos | N nenhum | Enter confirma | M espelha (só no Back up)
+ *                  D mostra/esconde que ficheiros mudaram (antes e depois de copiar)
  *
  * MENU PRINCIPAL:
- *   Test Environment        abre este mesmo menu (sem esta opção) em ambiente de teste. Esc = voltar
- *   Save Backups            pasta do jogo → GITHUB_BASE_PATH
- *   Install Save Backups    GITHUB_BASE_PATH → pastas dos saves do jogo
- *   Mods / Configs          pasta do jogo → MODS_BASE_PATH
- *   Install Mods / Configs  MODS_BASE_PATH → pasta do jogo
+ *   Test Environment   abre este mesmo menu (sem esta opção) em ambiente de teste. Esc = voltar
+ *   Saves              jogos da lista "games"
+ *   Mods / Configs     jogos da lista "mods_configs"
+ *
+ * MENU DO JOGO:
+ *   Back up            pasta do jogo → GITHUB_BASE_PATH (saves) ou MODS_BASE_PATH (mods/configs)
+ *                      Enter = copia o que é novo/diferente, não apaga nada
+ *                      M     = o mesmo, e apaga do backup o que já não existe no jogo (pede confirmação)
+ *   Install            backup → pasta do jogo. Só copia o que é novo/diferente. Nunca apaga nada no jogo
+ *   Manage save        só em jogos com "restartKeep": guardar, restaurar ou começar de novo
+ *   Open folders       abre a pasta do jogo e a do backup
  *
  * INSTALL: BASE/folderName/subFolder/backupFolder/targetPath → saveBase/targetPath
- *   (BASE = GITHUB_BASE_PATH nos saves, MODS_BASE_PATH nos mods/configs)
- * Só copia o que é novo/diferente. Nunca apaga nada na pasta do jogo.
  *
  * TEST ENVIRONMENT: os ficheiros oficiais só são LIDOS. Tudo o resto acontece dentro de TEST_ROOT_PATH:
  *   backups de saves     → TEST_ROOT_PATH/saves
@@ -71,10 +77,8 @@ const CONFIG = {
 }
 
 const MENU_TEXTS = {
-    saves: { menuLabel: 'Save Backups', subtitle: 'Backup Games' },
-    install_saves: { menuLabel: 'Install Save Backups', subtitle: 'Install Game Saves' },
-    mods: { menuLabel: 'Mods / Configs', subtitle: 'Backup Mods / Configs' },
-    install: { menuLabel: 'Install Mods / Configs', subtitle: 'Install Mods / Configs' },
+    saves: { menuLabel: 'Saves', subtitle: 'Saves' },
+    mods: { menuLabel: 'Mods / Configs', subtitle: 'Mods / Configs' },
     special: {
         testEnvironment: 'Test Environment',
         deleteTestFolder: folderName => `Delete Test Folder (${folderName})`
@@ -104,21 +108,21 @@ function getBaseDest(isModItem, isInstall = false) {
 const HASH_CHUNK_SIZE = 4 * 1024 * 1024
 const MTIME_TOLERANCE_MS = 2000
 
-const c = (hex, text) => process.stdout.isTTY ? util.styleText(hex, text) : text
+const colorize = (hex, text) => process.stdout.isTTY ? util.styleText(hex, text) : text
 // CHANGE COLORS
-const boldColorText = text => c('#ffffff', text)
+const boldColorText = text => colorize('#ffffff', text)
 // CHANGE COLORS
-const greenText = text => c('#4caf50', text)
+const greenText = text => colorize('#4caf50', text)
 // CHANGE COLORS
-const redText = text => c('#f44336', text)
+const redText = text => colorize('#f44336', text)
 // CHANGE COLORS
-const dimText = text => c('#888888', text)
+const dimText = text => colorize('#888888', text)
 // CHANGE COLORS
-const cyanText = text => c('#00bcd4', text)
+const cyanText = text => colorize('#00bcd4', text)
 // CHANGE COLORS
-const yellowText = text => c('#ffeb3b', text)
+const yellowText = text => colorize('#ffeb3b', text)
 // CHANGE COLORS
-const purpleText = text => c('#9c27b0', text)
+const purpleText = text => colorize('#9c27b0', text)
 
 
 /**
@@ -345,8 +349,8 @@ function normalizeGame(game) {
 }
 
 const database = (() => {
-    const gamesList = (parsedDb.games || []).map(g => normalizeGame({ ...g, _category: 'games' }))
-    const modsList = (parsedDb.mods_configs || []).map(g => normalizeGame({ ...g, _category: 'mods_configs' }))
+    const gamesList = (parsedDb.games || []).map(game => normalizeGame({ ...game, _category: 'games' }))
+    const modsList = (parsedDb.mods_configs || []).map(game => normalizeGame({ ...game, _category: 'mods_configs' }))
     return [...gamesList, ...modsList]
 })()
 
@@ -370,11 +374,6 @@ function printSectionTitle(title) {
         dimText('// ==========================================')
     )
     printTestBanner()
-}
-
-function printSeparator() {
-    // CHANGE COLORS
-    screen.block(dimText('==========================================='))
 }
 
 function waitOrBack(questionText = '') {
@@ -432,7 +431,7 @@ function checkIfItemHasContent(itemPath, itemType) {
             if (stat.isDirectory() && checkIfItemHasContent(fullPath, 'folder')) return true
         }
         return false
-    } catch (e) {
+    } catch (err) {
         return false
     }
 }
@@ -471,9 +470,6 @@ function printMainTitle(subtitle) {
     // CHANGE COLORS
     if (subtitle) screen.block(boldColorText(subtitle))
 }
-
-const isSavesMode = mode => mode === 'saves' || mode === 'install_saves'
-const isInstallMode = mode => mode === 'install' || mode === 'install_saves'
 
 const KEYS_UP = ['\x1b[A', '\x1bOA']
 const KEYS_DOWN = ['\x1b[B', '\x1bOB']
@@ -531,9 +527,7 @@ async function askChoiceWithArrows({ drawScreen, heading, options, renderOption,
 function getMainMenuOptions() {
     const options = [
         { mode: 'saves', label: MENU_TEXTS.saves.menuLabel },
-        { mode: 'install_saves', label: MENU_TEXTS.install_saves.menuLabel },
-        { mode: 'mods', label: MENU_TEXTS.mods.menuLabel },
-        { mode: 'install', label: MENU_TEXTS.install.menuLabel }
+        { mode: 'mods', label: MENU_TEXTS.mods.menuLabel }
     ]
 
     if (!appState.isTestEnvironment) {
@@ -579,7 +573,7 @@ function createColumnsFormatter(list, mode) {
         // CHANGE COLORS
         { color: yellowText, getText: game => game.categories.includes('configs') ? 'configs' : '' },
         // CHANGE COLORS
-        { color: cyanText, getText: game => mode === 'install' && game.optiScalerPath ? 'optiscaler' : '' },
+        { color: cyanText, getText: game => mode === 'mods' && game.optiScalerPath ? 'optiscaler' : '' },
         // CHANGE COLORS
         { color: greenText, getText: game => game.lastWorkingPatch ? `v${game.lastWorkingPatch.trim()}` : '' }
     ]
@@ -612,15 +606,14 @@ function createColumnsFormatter(list, mode) {
 }
 
 function getListForMode(mode) {
-    const category = isSavesMode(mode) ? 'games' : 'mods_configs'
+    const category = mode === 'saves' ? 'games' : 'mods_configs'
     return database.filter(game => game._category === category)
 }
 
 async function askGame(mode) {
     const maxNameLength = database.reduce((max, game) => Math.max(max, game.name.length), 0)
     const paddingWidth = Math.max(maxNameLength + 5, 25)
-    const sectionTitle = isSavesMode(mode) ? 'GAMES' : 'MODS / CONFIGS'
-    const actionText = isInstallMode(mode) ? 'install' : 'back up'
+    const sectionTitle = mode === 'saves' ? 'GAMES' : 'MODS / CONFIGS'
     const list = getListForMode(mode)
     const formatColumns = createColumnsFormatter(list, mode)
 
@@ -652,7 +645,7 @@ async function askGame(mode) {
     const hintLines = [
         // QUESTIONS / ANSWER
         // CHANGE COLORS
-        yellowText(`Choose the game to ${actionText}`),
+        yellowText('Choose a game'),
         // CHANGE COLORS
         dimText('Up/Down = move | Enter = select | Esc = back')
     ]
@@ -663,123 +656,186 @@ async function askGame(mode) {
     return askChoiceWithArrows({ drawScreen, heading, options: list, renderOption: renderGame, hintText: hintLines.join('\n') })
 }
 
-async function checkGameFolder(game) {
-    screen.clear()
-    printSectionTitle(`BACKUP - ${game.name.toUpperCase()}`)
+// ===== LISTA COM SELEÇÃO MÚLTIPLA =====
 
-    let allExist = true
-    let previousSourceIndex = -1
+const DETAILS_LIMIT = 15
+const DETAIL_INDENT = ' '.repeat(10)
 
-    game.items.forEach((item, index) => {
-        const isNewSource = item.sourceIndex !== previousSourceIndex
-        previousSourceIndex = item.sourceIndex
-        const exists = fs.existsSync(path.resolve(item.sourceSaveBase, item.targetPath))
-        if (!exists) allExist = false
+function formatSize(bytes) {
+    const units = ['b', 'kb', 'mb', 'gb']
+    let size = bytes
+    let unitIndex = 0
+    while (size >= 1024 && unitIndex < units.length - 1) {
+        size /= 1024
+        unitIndex++
+    }
+    return `${unitIndex === 0 ? size : size.toFixed(1)}${units[unitIndex]}`
+}
 
-        screen.block(
-            // CHANGE COLORS
-            index === 0 && yellowText('[GAME SAVE FOLDERS]'),
-            // CHANGE COLORS
-            isNewSource && cyanText(toDisplayPath(path.resolve(item.sourceSaveBase))),
-            // CHANGE COLORS
-            boldColorText(`    ${toDisplayPath(item.targetPath)}`),
-            // CHANGE COLORS
-            exists ? greenText('    [OK] Folder found') : redText('    [ERROR] Folder not found')
-        )
+function formatDate(date) {
+    const twoDigits = number => String(number).padStart(2, '0')
+    return `${twoDigits(date.getDate())}/${twoDigits(date.getMonth() + 1)} ${twoDigits(date.getHours())}:${twoDigits(date.getMinutes())}`
+}
+
+// sign: '+' novo | '~' alterado | '-' só existe no backup
+function createChange(sign, rootPath, filePath, stat) {
+    const name = toDisplayPath(path.relative(rootPath, filePath) || path.basename(filePath))
+    return { sign, name, size: stat.size, date: stat.mtime }
+}
+
+// Corta o início de caminhos compridos, para a linha não partir
+function shortenPath(filePath) {
+    const maxLength = Math.max(20, (process.stdout.columns || 120) - DETAIL_INDENT.length - 36)
+    return filePath.length > maxLength ? `…${filePath.slice(1 - maxLength)}` : filePath
+}
+
+// Coluna onde começam os estados dos itens e as notas dos detalhes
+function getStatusColumn(rows, nameWidth, showDetails) {
+    const itemEnd = 6 + nameWidth
+    const detailEnds = showDetails
+        ? rows.flatMap(row => (row.changes || []).slice(0, DETAILS_LIMIT)
+            .map(change => DETAIL_INDENT.length + 2 + shortenPath(change.name).length))
+        : []
+    return Math.max(itemEnd, ...detailEnds) + 2
+}
+
+function formatDetails(row, statusColumn) {
+    const lines = row.changes.slice(0, DETAILS_LIMIT).map(change => {
+        const text = `${change.sign} ${shortenPath(change.name)}`.padEnd(statusColumn - DETAIL_INDENT.length)
+        // CHANGE COLORS
+        if (change.sign === '+') return DETAIL_INDENT + greenText(text) + dimText(`(new, ${formatSize(change.size)})`)
+        // CHANGE COLORS
+        if (change.sign === '~') return DETAIL_INDENT + yellowText(text) + dimText(`(changed, ${formatDate(change.date)})`)
+        // CHANGE COLORS
+        return DETAIL_INDENT + redText(text) + dimText(`(${change.note || 'only in backup'})`)
     })
 
-    if (!allExist) {
-        // CHANGE COLORS
-        screen.block(redText('    Backup cancelled.'))
-        // QUESTIONS / ANSWER
-        await waitOrBack('Press enter to return to the game list...')
-        return 'BACK'
-    }
-    return true
+    const hiddenCount = row.changes.length - DETAILS_LIMIT
+    // CHANGE COLORS
+    if (hiddenCount > 0) lines.push(DETAIL_INDENT + dimText(`... ${hiddenCount} more`))
+    return lines
 }
 
-async function checkBackupItems(game) {
-    const itemsWithStatus = []
+// Cada linha fica ligada ao seu grupo e item, para o scroll
+function buildRowLines(rows, cursorRow, nameWidth, showDetails) {
+    const statusColumn = getStatusColumn(rows, nameWidth, showDetails)
+    const lines = []
+    let previousGroup = null
 
-    screen.clear()
-    printSectionTitle(`BACKUP - ${game.name.toUpperCase()}`)
-    // CHANGE COLORS
-    screen.block(yellowText('[CHECKING BACKUP ITEMS]'))
+    for (const row of rows) {
+        // CHANGE COLORS
+        const groupLine = cyanText(row.group)
+        const addLine = (text, isHeader = false) => lines.push({ text, row, groupLine, isHeader })
 
-    let previousRepoBase = null
+        if (row.group !== previousGroup) {
+            if (previousGroup !== null) addLine('', true)
+            addLine(groupLine, true)
+            previousGroup = row.group
+        }
 
-    game.items.forEach((item, index) => {
-        const { sourcePath, destPath, itemName, displayName, repoBase } = getItemPaths(game, item)
-        const exists = checkIfItemHasContent(destPath, item.type)
-        itemsWithStatus.push({ ...item, sourcePath, destPath, itemName, displayName, exists })
+        const isCursor = row === cursorRow
+        // CHANGE COLORS
+        const pointer = isCursor ? cyanText('>') : ' '
+        // CHANGE COLORS
+        const checkbox = !row.selectable ? '   ' : row.checked ? greenText('[✓]') : dimText('[ ]')
+        const paddedName = row.name.padEnd(statusColumn - 6)
+        // CHANGE COLORS
+        const name = isCursor ? cyanText(paddedName) : row.selectable ? paddedName : dimText(paddedName)
+        addLine(`${pointer} ${checkbox} ${name}${row.status}`)
 
-        const isNewBase = repoBase !== previousRepoBase
-        previousRepoBase = repoBase
-        const label = `    [${index + 1}] [${item.type.toUpperCase()}] ${displayName}`
+        if (showDetails && row.changes) formatDetails(row, statusColumn).forEach(text => addLine(text))
+    }
 
+    return lines
+}
+
+const formatRows = (rows, nameWidth, showDetails = false) =>
+    buildRowLines(rows, null, nameWidth, showDetails).map(line => line.text)
+
+const getNameWidth = rows => Math.max(0, ...rows.map(row => row.name.length))
+
+// Devolve { selectedRows, mirror } ou null (Esc)
+async function askSelection({ drawScreen, rows, getSummary, enterText, allowMirror = false, allowEmpty = false }) {
+    const nameWidth = getNameWidth(rows)
+    let selectedIndex = Math.max(0, rows.findIndex(row => row.selectable))
+    let firstVisibleLine = 0
+    let showDetails = false
+
+    const getSelectedRows = () => rows.filter(row => row.selectable && row.checked)
+
+    const drawEverything = () => {
+        const maxVisible = Math.max(5, (process.stdout.rows || 30) - SCREEN_ROWS_RESERVED - 6)
+        const lines = buildRowLines(rows, rows[selectedIndex], nameWidth, showDetails)
+        const cursorStart = lines.findIndex(line => line.row === rows[selectedIndex] && !line.isHeader)
+        const cursorEnd = lines.map(line => line.row).lastIndexOf(rows[selectedIndex])
+
+        // mostra o item do cursor e, se couberem, os detalhes dele
+        if (cursorEnd >= firstVisibleLine + maxVisible) firstVisibleLine = cursorEnd - maxVisible + 1
+        if (cursorStart < firstVisibleLine) firstVisibleLine = cursorStart
+        firstVisibleLine = Math.max(0, Math.min(firstVisibleLine, lines.length - maxVisible))
+        if (selectedIndex === 0) firstVisibleLine = 0
+
+        const visibleLines = lines.slice(firstVisibleLine, firstVisibleLine + maxVisible)
+        const hiddenBelow = lines.length - firstVisibleLine - visibleLines.length
+        const selectedRows = getSelectedRows()
+
+        drawScreen()
         screen.block(
             // CHANGE COLORS
-            isNewBase && cyanText(toDisplayPath(repoBase)),
-            // CHANGE COLORS
-            exists ? greenText(`${label} - EXISTS`) : redText(`${label} - NOT FOUND`),
-            // CHANGE COLORS
-            boldColorText(`        ${toDisplayPath(item.targetPath)}`)
+            yellowText('[SELECT ITEMS]')
         )
+        screen.block(
+            // CHANGE COLORS
+            firstVisibleLine > 0 && dimText('  ... more above'),
+            firstVisibleLine > 0 && !visibleLines[0].isHeader && visibleLines[0].groupLine,
+            visibleLines.map(line => line.text),
+            // CHANGE COLORS
+            hiddenBelow > 0 && dimText('  ... more below')
+        )
+        screen.block(getSummary(selectedRows))
+        screen.block(
+            // CHANGE COLORS
+            dimText(`Space = check/uncheck | A = all | N = none | D = ${showDetails ? 'hide' : 'show'} details`),
+            // CHANGE COLORS
+            dimText(`Enter = ${enterText}${allowMirror ? ' | M = mirror' : ''} | Esc = back`)
+        )
+    }
+
+    process.stdout.write(HIDE_CURSOR)
+    drawEverything()
+
+    const chosen = await readKeys(keyText => {
+        const key = keyText.toLowerCase()
+        const isEnter = KEYS_ENTER.includes(keyText)
+        const isMirror = allowMirror && key === 'm'
+
+        if (KEYS_BACK.includes(keyText)) return null
+
+        if (isEnter || isMirror) {
+            const selectedRows = getSelectedRows()
+            if (selectedRows.length === 0 && !allowEmpty) return
+            return { selectedRows, mirror: isMirror }
+        }
+
+        if (key === 'd') showDetails = !showDetails
+        else if (keyText === ' ') {
+            const row = rows[selectedIndex]
+            if (row.selectable) row.checked = !row.checked
+        } else if (key === 'a' || key === 'n') {
+            for (const row of rows) row.checked = row.selectable && key === 'a'
+        } else if (KEYS_UP.includes(keyText)) selectedIndex = (selectedIndex - 1 + rows.length) % rows.length
+        else if (KEYS_DOWN.includes(keyText)) selectedIndex = (selectedIndex + 1) % rows.length
+        else if (KEYS_FIRST.includes(keyText)) selectedIndex = 0
+        else if (KEYS_LAST.includes(keyText)) selectedIndex = rows.length - 1
+        else return
+        drawEverything()
     })
 
-    // QUESTIONS / ANSWER
-    const proceed = await waitOrBack('Press enter to continue...')
-    if (!proceed) return 'BACK'
-    return itemsWithStatus
+    process.stdout.write(SHOW_CURSOR)
+    return chosen
 }
 
-async function askDeletePlan(itemsWithStatus, doCopy) {
-    const toDelete = []
-    if (!doCopy) return toDelete
-
-    if (!itemsWithStatus.some(item => item.exists)) {
-        itemsWithStatus.forEach(item => item.action = 'CREATE')
-        return toDelete
-    }
-
-    screen.clear()
-    printSectionTitle('BACKUP SCRIPT')
-    // CHANGE COLORS
-    screen.block(yellowText('[DELETE OLD BACKUP ITEMS]'))
-
-    for (let index = 0; index < itemsWithStatus.length; index++) {
-        const item = itemsWithStatus[index]
-        const label = `[${index + 1}] ${item.type.toUpperCase()}: ${item.displayName}`
-
-        if (!item.exists) {
-            item.action = 'CREATE'
-            // CHANGE COLORS
-            screen.block(redText(`${label} - NOT FOUND`), dimText('    [WILL BE CREATED]'))
-            continue
-        }
-
-        // QUESTIONS / ANSWER
-        // CHANGE COLORS
-        const shouldDelete = await askYesNoKey(yellowText(label) + '\n' + dimText('Delete?'), 'n')
-        if (shouldDelete === null) return 'BACK'
-        if (shouldDelete) {
-            toDelete.push(item)
-            item.action = 'DELETE'
-            // CHANGE COLORS
-            screen.add(redText('    [TO DELETE]'))
-            continue
-        }
-
-        // QUESTIONS / ANSWER
-        // CHANGE COLORS
-        const shouldAdd = await askYesNoKey(dimText('Add missing/changed files only?'), 'n', true)
-        if (shouldAdd === null) return 'BACK'
-        item.action = shouldAdd ? 'ADD' : 'KEEP'
-        // CHANGE COLORS
-        screen.add(shouldAdd ? yellowText('    [TO ADD MISSING/CHANGED]') : greenText('    [KEPT]'))
-    }
-    return toDelete
-}
+const sumRows = (rows, key) => rows.reduce((total, row) => total + (row.report ? row.report[key] : 0), 0)
 
 function countFiles(dir) {
     let count = 0
@@ -788,7 +844,7 @@ function countFiles(dir) {
             const fullPath = path.join(dir, file)
             count += fs.statSync(fullPath).isDirectory() ? countFiles(fullPath) : 1
         }
-    } catch (e) { }
+    } catch (err) { }
     return count
 }
 
@@ -815,31 +871,6 @@ function copyFileKeepingDate(sourcePath, destPath, sourceStat) {
 
 const alignFileDate = (destPath, sourceStat) => fs.utimesSync(destPath, sourceStat.atime, sourceStat.mtime)
 const deletePath = targetPath => fs.rmSync(targetPath, { recursive: true, force: true })
-
-function copyWithProgress(source, dest) {
-    const totalFiles = fs.statSync(source).isDirectory() ? countFiles(source) : 1
-    const printProgress = createProgressPrinter(totalFiles)
-    let copiedFiles = 0
-
-    const copyRecursive = (sourcePath, destPath) => {
-        const sourceStat = fs.statSync(sourcePath)
-        if (sourceStat.isDirectory()) {
-            if (!fs.existsSync(destPath)) makeDirectory(destPath)
-            for (const entryName of fs.readdirSync(sourcePath)) {
-                copyRecursive(path.join(sourcePath, entryName), path.join(destPath, entryName))
-            }
-        } else {
-            copyFileKeepingDate(sourcePath, destPath, sourceStat)
-            copiedFiles++
-            printProgress(copiedFiles)
-        }
-    }
-
-    printProgress(0, true)
-    copyRecursive(source, dest)
-    screen.clearProgress()
-    return copiedFiles
-}
 
 function hashFile(filePath) {
     const hash = crypto.createHash('sha256')
@@ -930,102 +961,6 @@ function syncWithProgress(source, dest) {
     return report
 }
 
-async function executeBackup(game, itemsWithStatus, toDelete, doCopy) {
-    screen.clear()
-    printSectionTitle('BACKUP SCRIPT')
-    screen.block(
-        // CHANGE COLORS
-        yellowText('[SUMMARY]'),
-        // CHANGE COLORS
-        purpleText(`- Game: ${game.name}`),
-        // CHANGE COLORS
-        cyanText(`- Copy: ${doCopy ? 'Yes' : 'No'}`)
-    )
-
-    if (doCopy) {
-        // CHANGE COLORS
-        const actionColors = { DELETE: redText, CREATE: cyanText, KEEP: greenText, ADD: yellowText }
-        screen.block(
-            // CHANGE COLORS
-            yellowText('[DELETE PLAN]'),
-            itemsWithStatus.map((item, index) =>
-                (actionColors[item.action] || greenText)(`- [${index + 1}] ${item.type} ${item.displayName} - ${item.action}`))
-        )
-    }
-    printSeparator()
-
-    if (toDelete.length > 0) {
-        // CHANGE COLORS
-        screen.block(yellowText('[DELETING...]'))
-        for (const item of toDelete) {
-            if (fs.existsSync(item.destPath)) {
-                deletePath(item.destPath)
-                // CHANGE COLORS
-                screen.add(redText(`- [${item.displayName}] Deleted`))
-            } else {
-                // CHANGE COLORS
-                screen.add(yellowText(`- [${item.displayName}] Not found`))
-            }
-        }
-        printSeparator()
-    }
-
-    if (doCopy) {
-        // CHANGE COLORS
-        screen.block(yellowText('[COPYING...]'))
-        for (const item of itemsWithStatus) {
-            if (item.action === 'KEEP') {
-                // CHANGE COLORS
-                screen.block(dimText(`[${item.displayName}] Skipped (KEEP)`))
-                continue
-            }
-
-            if (!fs.existsSync(item.sourcePath)) {
-                // CHANGE COLORS
-                screen.block(redText(`[${item.displayName}] ERROR: Source not found`))
-                continue
-            }
-
-            const destDir = path.dirname(item.destPath)
-            if (!fs.existsSync(destDir)) makeDirectory(destDir)
-
-            screen.block(
-                // CHANGE COLORS
-                purpleText(`[${item.type.toUpperCase()}] ${item.displayName}`),
-                // CHANGE COLORS
-                cyanText(`    From: ${item.sourcePath}`),
-                // CHANGE COLORS
-                cyanText(`    To:   ${item.destPath}`)
-            )
-
-            try {
-                if (item.action === 'ADD') {
-                    const report = syncWithProgress(item.sourcePath, item.destPath)
-                    screen.add(
-                        // CHANGE COLORS
-                        greenText('    [OK] Synced'),
-                        // CHANGE COLORS
-                        dimText(`    New: ${report.newFiles} | Changed: ${report.changedFiles} | Unchanged: ${report.unchangedFiles} (${report.verifiedByHash} verified by hash)`),
-                        // CHANGE COLORS
-                        report.onlyInBackup > 0 && dimText(`    Only in backup (not touched): ${report.onlyInBackup}`)
-                    )
-                } else {
-                    copyWithProgress(item.sourcePath, item.destPath)
-                    // CHANGE COLORS
-                    screen.add(greenText('    [OK] Copied'))
-                }
-            } catch (err) {
-                screen.clearProgress()
-                // CHANGE COLORS
-                screen.add(redText(`    [FAILED] ${err.message}`))
-            }
-        }
-    }
-
-    // CHANGE COLORS
-    screen.block(greenText('[PROCESS FINISHED]'))
-}
-
 // Pasta comum mais funda de uma lista de pastas
 function getCommonFolder(folders) {
     let commonParts = folders[0].split(path.sep)
@@ -1046,26 +981,28 @@ function openInExplorer(folder) {
     return null
 }
 
-// Uma pasta por source. No install em Test Environment abre a cópia de teste do jogo
-function openGameFolders(game, mode) {
-    const useMirror = appState.isTestEnvironment && isInstallMode(mode)
+// Abre a pasta do jogo (uma por source) e a do backup. Em Test Environment usa as cópias de teste, se já existirem
+function openFolders(game) {
+    const preferTest = (testPath, officialPath) =>
+        appState.isTestEnvironment && fs.existsSync(testPath) ? testPath : officialPath
 
-    return game.sources.map((source, sourceIndex) => {
+    const gameErrors = game.sources.map((source, sourceIndex) => {
         const folders = game.items
             .filter(item => item.sourceIndex === sourceIndex)
             .map(item => {
-                const itemPath = useMirror
-                    ? path.resolve(getMirrorPath(item.sourceSaveBase, item.targetPath))
-                    : path.resolve(item.sourceSaveBase, item.targetPath)
+                const officialPath = path.resolve(item.sourceSaveBase, item.targetPath)
+                const itemPath = preferTest(path.resolve(getMirrorPath(item.sourceSaveBase, item.targetPath)), officialPath)
                 return item.type.toLowerCase() === 'folder' ? itemPath : path.dirname(itemPath)
             })
         return openInExplorer(getCommonFolder(folders))
-    }).filter(Boolean)
-}
+    })
 
-function openBackupFolder(game, mode) {
-    const folders = game.items.map(item => path.resolve(getItemPaths(game, item, isInstallMode(mode)).repoBase))
-    return [openInExplorer(getCommonFolder(folders))].filter(Boolean)
+    const getRepoFolder = isInstall =>
+        getCommonFolder(game.items.map(item => path.resolve(getItemPaths(game, item, isInstall).repoBase)))
+
+    const backupError = openInExplorer(preferTest(getRepoFolder(false), getRepoFolder(true)))
+
+    return [...gameErrors, backupError].filter(Boolean)
 }
 
 // ===== RECOMEÇAR / RESTAURAR SAVE (items com "restartKeep") =====
@@ -1252,23 +1189,7 @@ async function runSaveCopy(game) {
     return true
 }
 
-async function runRestartSave(game) {
-    screen.clear()
-    printSectionTitle(`SAVE AND RESTART - ${game.name.toUpperCase()}`)
-    const answer = await confirmSaveChange()
-    if (!answer) return 'BACK'
-    archiveRestartItems(game, true)
-    return true
-}
-
-async function runDeleteCurrentSave(game) {
-    screen.clear()
-    printSectionTitle(`DELETE CURRENT SAVE - ${game.name.toUpperCase()}`)
-    // CHANGE COLORS
-    screen.block(redText('[WARNING] This deletes the current save WITHOUT making a backup.'))
-    const answer = await confirmSaveChange()
-    if (!answer) return 'BACK'
-
+function deleteRestartItems(game) {
     for (const item of game.items.filter(entry => entry.restartKeep !== undefined)) {
         try {
             const saveFolder = getSaveFolder(item)
@@ -1282,6 +1203,20 @@ async function runDeleteCurrentSave(game) {
             screen.block(redText(`[FAILED] ${err.message}`))
         }
     }
+}
+
+async function runNewGame(game) {
+    screen.clear()
+    printSectionTitle(`START NEW GAME - ${game.name.toUpperCase()}`)
+    if (!await confirmSaveChange()) return 'BACK'
+
+    // QUESTIONS / ANSWER
+    // CHANGE COLORS
+    const keepCopy = await askYesNoKey(yellowText('Keep a copy of the current save?'), 'y')
+    if (keepCopy === null) return 'BACK'
+
+    if (keepCopy) archiveRestartItems(game, true)
+    else deleteRestartItems(game)
     return true
 }
 
@@ -1352,113 +1287,234 @@ async function runRestoreSave(game) {
     return true
 }
 
-// Compara o oficial com o backup e só copia o que é novo ou diferente. Nunca apaga
-async function runReplaceChanged(game) {
-    screen.clear()
-    printSectionTitle(`REPLACE CHANGED FILES - ${game.name.toUpperCase()}`)
-    const totals = { newFiles: 0, changedFiles: 0, unchangedFiles: 0, failed: 0 }
+// Ecrã final: D volta a desenhar o resumo, com ou sem os ficheiros copiados
+async function waitWithDetails(title, results, footer) {
+    const nameWidth = getNameWidth(results)
+    let showDetails = false
 
-    for (const item of game.items) {
-        const { sourcePath, destPath, displayName } = getItemPaths(game, item)
+    while (true) {
         // CHANGE COLORS
-        screen.block(purpleText(`[${item.type.toUpperCase()}] ${displayName}`))
+        screen.prompt([dimText(`D = ${showDetails ? 'hide' : 'show'} details | Enter = continue | Esc = back`), 'Press enter to return to the menu...'])
 
-        if (!fs.existsSync(sourcePath)) {
-            totals.failed++
-            // CHANGE COLORS
-            screen.add(redText(`    [ERROR] Source not found: ${toDisplayPath(sourcePath)}`))
-            continue
+        const key = await readKeys(keyText => {
+            if (KEYS_ENTER.includes(keyText) || KEYS_BACK.includes(keyText)) return 'leave'
+            if (keyText.toLowerCase() === 'd') return 'details'
+        })
+        if (key === 'leave') {
+            screen.answer('')
+            return
         }
 
-        try {
-            makeDirectory(path.dirname(destPath))
-            const report = syncWithProgress(sourcePath, destPath)
-            screen.clearProgress()
-            totals.newFiles += report.newFiles
-            totals.changedFiles += report.changedFiles
-            totals.unchangedFiles += report.unchangedFiles
+        showDetails = !showDetails
+        screen.clear()
+        printSectionTitle(title)
+        screen.block(formatRows(results, nameWidth, showDetails))
+        screen.block(footer)
+    }
+}
 
-            const hasChanges = report.newFiles + report.changedFiles > 0
-            screen.add(hasChanges
+// ===== BACK UP =====
+
+// Compara origem e destino sem copiar nada. extraPaths = o que só existe no destino
+function analyzeCopy(sourcePath, destPath, report) {
+    const sourceStat = fs.statSync(sourcePath)
+
+    if (sourceStat.isDirectory()) {
+        // no Windows os nomes não distinguem maiúsculas de minúsculas
+        const normalizeName = name => process.platform === 'win32' ? name.toLowerCase() : name
+        const sourceEntries = fs.readdirSync(sourcePath)
+
+        for (const entryName of sourceEntries) {
+            analyzeCopy(path.join(sourcePath, entryName), path.join(destPath, entryName), report)
+        }
+
+        if (fs.existsSync(destPath)) {
+            const sourceNames = new Set(sourceEntries.map(normalizeName))
+            for (const entryName of fs.readdirSync(destPath)) {
+                if (sourceNames.has(normalizeName(entryName))) continue
+                const extraPath = path.join(destPath, entryName)
+                const extraStat = fs.statSync(extraPath)
+                const isFolder = extraStat.isDirectory()
+                const extraFiles = isFolder ? listRelativeFiles(extraPath).map(file => path.join(extraPath, file)) : [extraPath]
+                report.onlyInBackup += extraFiles.length
+                for (const filePath of extraFiles) {
+                    report.changes.push(createChange('-', report.destRoot, filePath, fs.statSync(filePath)))
+                }
+                report.extraPaths.push(extraPath)
+            }
+        }
+        return report
+    }
+
+    const comparison = compareFileWithBackup(sourcePath, destPath, sourceStat)
+    if (!comparison.needsCopy) {
+        report.unchangedFiles++
+        if (comparison.verifiedByHash) alignFileDate(destPath, sourceStat)
+    } else {
+        if (comparison.isNew) report.newFiles++
+        else report.changedFiles++
+        report.changes.push(createChange(comparison.isNew ? '+' : '~', report.sourceRoot, sourcePath, sourceStat))
+    }
+    return report
+}
+
+function createBackupRow(game, item) {
+    const { sourcePath, destPath, displayName } = getItemPaths(game, item)
+    const row = {
+        group: toDisplayPath(path.resolve(item.sourceSaveBase)),
+        name: `[${item.type.toUpperCase()}] ${displayName}`,
+        displayName,
+        type: item.type,
+        sourcePath,
+        destPath,
+        selectable: false,
+        checked: false
+    }
+
+    // CHANGE COLORS
+    if (!fs.existsSync(sourcePath)) return { ...row, missing: true, status: dimText('SOURCE NOT FOUND') }
+
+    try {
+        screen.progress(dimText(`    Checking ${displayName}...`))
+        const report = analyzeCopy(sourcePath, destPath, { newFiles: 0, changedFiles: 0, unchangedFiles: 0, onlyInBackup: 0, extraPaths: [], changes: [], sourceRoot: sourcePath, destRoot: destPath })
+        const parts = [
+            // CHANGE COLORS
+            report.newFiles > 0 && greenText(`New: ${report.newFiles}`),
+            // CHANGE COLORS
+            report.changedFiles > 0 && yellowText(`Changed: ${report.changedFiles}`),
+            // CHANGE COLORS
+            report.onlyInBackup > 0 && redText(`Only in backup: ${report.onlyInBackup}`)
+        ].filter(Boolean)
+
+        return {
+            ...row,
+            report,
+            changes: report.changes,
+            selectable: parts.length > 0,
+            checked: report.newFiles + report.changedFiles > 0,
+            // CHANGE COLORS
+            status: parts.length > 0 ? parts.join(dimText(' | ')) : greenText('UP TO DATE')
+        }
+    } catch (err) {
+        // CHANGE COLORS
+        return { ...row, status: redText(`CAN'T CHECK: ${err.message}`) }
+    } finally {
+        screen.clearProgress()
+    }
+}
+
+async function executeBackup(game, selectedRows, mirror, allRows) {
+    screen.clear()
+    printSectionTitle(`BACK UP - ${game.name.toUpperCase()}`)
+    // CHANGE COLORS
+    screen.block(yellowText(mirror ? '[MIRRORING...]' : '[COPYING...]'))
+
+    let failedCount = 0
+    const results = []
+
+    for (const row of selectedRows) {
+        screen.block(
+            // CHANGE COLORS
+            purpleText(`[${row.type.toUpperCase()}] ${row.displayName}`),
+            // CHANGE COLORS
+            cyanText(`    From: ${toDisplayPath(row.sourcePath)}`),
+            // CHANGE COLORS
+            cyanText(`    To:   ${toDisplayPath(row.destPath)}`)
+        )
+
+        try {
+            if (!fs.existsSync(row.sourcePath)) throw new Error('Source not found')
+            if (mirror) row.report.extraPaths.forEach(deletePath)
+            makeDirectory(path.dirname(row.destPath))
+            const report = syncWithProgress(row.sourcePath, row.destPath)
+            const deletedText = mirror ? ` | Deleted: ${row.report.onlyInBackup}` : ''
+            screen.add(
                 // CHANGE COLORS
-                ? yellowText(`    [UPDATED] New: ${report.newFiles} | Replaced: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}`)
+                greenText('    [OK] Done'),
                 // CHANGE COLORS
-                : greenText('    [OK] Up to date'))
+                dimText(`    New: ${report.newFiles} | Changed: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}${deletedText}`)
+            )
+            // sem mirror, o que só existe no backup não foi tocado
+            const changes = row.changes
+                .filter(change => mirror || change.sign !== '-')
+                .map(change => change.sign === '-' ? { ...change, note: 'deleted' } : change)
+            // CHANGE COLORS
+            results.push({ group: row.group, name: row.name, changes, status: greenText('[OK] Done') })
         } catch (err) {
-            totals.failed++
+            failedCount++
             screen.clearProgress()
             // CHANGE COLORS
             screen.add(redText(`    [FAILED] ${err.message}`))
+            // CHANGE COLORS
+            results.push({ group: row.group, name: row.name, status: redText(`[FAILED] ${err.message}`) })
         }
     }
 
-    printSeparator()
-    screen.block(
-        `New: ${totals.newFiles} | Replaced: ${totals.changedFiles} | Unchanged: ${totals.unchangedFiles}`,
-        // CHANGE COLORS
-        totals.failed > 0 && redText(`[WARNING] ${totals.failed} item(s) with errors.`)
-    )
-    return true
-}
-
-// Mini menu do jogo escolhido. Esc volta à lista de jogos
-async function runGameMenu(mode, game) {
-    const folderName = isSavesMode(mode) ? 'save' : 'mods/configs'
-    let actionLabel = isSavesMode(mode) ? 'Back up save' : 'Back up mods/configs'
-    if (isInstallMode(mode)) actionLabel = isSavesMode(mode) ? 'Install backup to game' : 'Install mods/configs to game'
-
-    const options = [
-        { key: 'action', label: actionLabel },
-        { key: 'game_folder', label: `Open ${folderName} folder` },
-        { key: 'backup_folder', label: 'Open backup folder' }
-    ]
-    if (!isInstallMode(mode)) {
-        options.splice(1, 0, { key: 'replace_changed', label: `Replace changed ${folderName} files in backup` })
-    }
-    if (isSavesMode(mode) && game.items.some(item => item.restartKeep !== undefined)) {
-        options.push(
-            { key: 'copy', label: 'Save a copy' },
-            { key: 'restart', label: 'Save and restart' },
-            { key: 'restore', label: 'Restore a saved backup' },
-            { key: 'delete_save', label: 'Delete current save (no backup)' }
+    const missingRows = allRows.filter(row => row.missing)
+    if (missingRows.length > 0) {
+        screen.block(
+            // CHANGE COLORS
+            dimText(`[SKIPPED - NOT FOUND] ${missingRows.length} item(s):`),
+            // CHANGE COLORS
+            missingRows.map(row => dimText(`    - ${row.displayName}`))
         )
     }
-    let errorMessages = []
+
+    // CHANGE COLORS
+    const finishedText = failedCount > 0 ? redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`) : greenText('[PROCESS FINISHED]')
+    screen.block(finishedText)
+    await waitWithDetails(`BACK UP - ${game.name.toUpperCase()}`, results, finishedText)
+}
+
+// Lista sem nada para escolher
+function showNothingToDo(rows) {
+    screen.block(formatRows(rows, getNameWidth(rows)))
+    const hasProblems = rows.some(row => !row.report)
+    // CHANGE COLORS
+    screen.block(hasProblems ? yellowText('Nothing to copy (see the items above).') : greenText('[OK] Everything is up to date.'))
+}
+
+async function runBackup(game) {
+    const drawScreen = () => {
+        screen.clear()
+        printSectionTitle(`BACK UP - ${game.name.toUpperCase()}`)
+    }
+
+    drawScreen()
+    const rows = game.items.map(item => createBackupRow(game, item))
+
+    if (!rows.some(row => row.selectable)) {
+        showNothingToDo(rows)
+        return true
+    }
 
     while (true) {
-        const chosenOption = await askChoiceWithArrows({
-            drawScreen: () => {
-                screen.clear()
-                // CHANGE COLORS
-                printMainTitle(purpleText(MENU_TEXTS[mode].subtitle))
-                screen.block(errorMessages)
-            },
-            // CHANGE COLORS
-            heading: yellowText(`[${game.name.toUpperCase()}]`),
-            options,
-            // CHANGE COLORS
-            renderOption: (option, isSelected) => isSelected ? greenText(`> ${option.label}`) : `  ${option.label}`,
-            // CHANGE COLORS
-            hintText: dimText('Up/Down = move | Enter = select | Esc = back')
+        const choice = await askSelection({
+            drawScreen,
+            rows,
+            enterText: 'update',
+            allowMirror: true,
+            getSummary: selectedRows =>
+                `Selected: ${selectedRows.length} | New: ${sumRows(selectedRows, 'newFiles')} | Changed: ${sumRows(selectedRows, 'changedFiles')} | Only in backup: ${sumRows(selectedRows, 'onlyInBackup')}`
         })
-        if (!chosenOption) return
+        if (!choice) return 'BACK'
 
-        errorMessages = []
-        if (chosenOption.key === 'game_folder') errorMessages = openGameFolders(game, mode)
-        else if (chosenOption.key === 'backup_folder') errorMessages = openBackupFolder(game, mode)
-        else {
-            let runAction = isInstallMode(mode) ? runInstall : runBackup
-            if (chosenOption.key === 'replace_changed') runAction = runReplaceChanged
-            if (chosenOption.key === 'copy') runAction = runSaveCopy
-            if (chosenOption.key === 'restart') runAction = runRestartSave
-            if (chosenOption.key === 'restore') runAction = runRestoreSave
-            if (chosenOption.key === 'delete_save') runAction = runDeleteCurrentSave
-            const result = await runAction(game)
+        const deleteCount = choice.mirror ? sumRows(choice.selectedRows, 'onlyInBackup') : 0
+        if (deleteCount > 0) {
+            // CHANGE COLORS
+            screen.block(redText(`[WARNING] Mirror will delete ${deleteCount} file(s) from the backup.`))
             // QUESTIONS / ANSWER
-            if (result !== 'BACK') await waitOrBack('Press enter to return to the menu...')
+            // CHANGE COLORS
+            if (!await askYesNoKey(yellowText('Continue?'), 'n')) continue
         }
+
+        await executeBackup(game, choice.selectedRows, choice.mirror, rows)
+        // o ecrã final já esperou pelo Enter
+        return 'BACK'
     }
 }
+
+// ===== INSTALL =====
 
 function getInstallPaths(game, item) {
     const { sourcePath, destPath, displayName } = getItemPaths(game, item, true)
@@ -1481,8 +1537,10 @@ function analyzeInstall(storedPath, gamePath, report) {
         report.unchangedFiles++
     } else if (comparison.isNew) {
         report.newFiles++
+        report.changes.push(createChange('+', report.storedRoot, storedPath, storedStat))
     } else {
         report.changedFiles++
+        report.changes.push(createChange('~', report.storedRoot, storedPath, storedStat))
         if (fs.statSync(gamePath).mtimeMs - storedStat.mtimeMs > MTIME_TOLERANCE_MS) report.newerInGame++
     }
     return report
@@ -1571,9 +1629,56 @@ async function offerOptiScaler(game) {
     return true
 }
 
+function createInstallRow(game, item) {
+    const { storedPath, gamePath, displayName } = getInstallPaths(game, item)
+    const row = {
+        group: toDisplayPath(gamePath.slice(0, gamePath.length - path.normalize(item.targetPath).length)),
+        name: `[${item.type.toUpperCase()}] ${displayName}`,
+        displayName,
+        type: item.type,
+        storedPath,
+        gamePath,
+        selectable: false,
+        checked: false
+    }
+
+    // CHANGE COLORS
+    if (!checkIfItemHasContent(storedPath, item.type)) return { ...row, status: redText('NOT IN BACKUP') }
+
+    try {
+        screen.progress(dimText(`    Checking ${displayName}...`))
+        const report = analyzeInstall(storedPath, gamePath, { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0, changes: [], storedRoot: storedPath })
+        const parts = [
+            // CHANGE COLORS
+            report.newFiles > 0 && greenText(`New: ${report.newFiles}`),
+            // CHANGE COLORS
+            report.changedFiles > 0 && yellowText(`Replace: ${report.changedFiles}`)
+        ].filter(Boolean)
+
+        return {
+            ...row,
+            report,
+            changes: report.changes,
+            selectable: parts.length > 0,
+            checked: parts.length > 0,
+            // CHANGE COLORS
+            status: parts.length > 0 ? parts.join(dimText(' | ')) : greenText('UP TO DATE')
+        }
+    } catch (err) {
+        // CHANGE COLORS
+        return { ...row, status: redText(`CAN'T CHECK: ${err.message}`) }
+    } finally {
+        screen.clearProgress()
+    }
+}
+
 async function runInstall(game) {
-    screen.clear()
-    printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
+    const drawScreen = () => {
+        screen.clear()
+        printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
+    }
+
+    drawScreen()
 
     const skipFolderCheck = appState.isTestEnvironment || CONFIG.SKIP_GAME_FOLDER_CHECK
     const missingBases = skipFolderCheck ? [] : game.sources.filter(source => !fs.existsSync(source.saveBase))
@@ -1581,89 +1686,55 @@ async function runInstall(game) {
     if (missingBases.length > 0) {
         // CHANGE COLORS
         screen.block(missingBases.map(source => redText(`[ERROR] Game folder not found: ${toDisplayPath(source.saveBase)}`)))
-        // QUESTIONS / ANSWER
-        await waitOrBack('Press enter to return to the game list...')
-        return 'BACK'
+        return true
     }
 
-    // CHANGE COLORS
-    screen.block(yellowText('[CHECKING FILES]'))
+    const rows = game.items.map(item => createInstallRow(game, item))
+    let selectedRows = []
 
-    const itemsToInstall = []
-    const totals = { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0 }
-    let previousSourceIndex = -1
+    if (rows.some(row => row.selectable)) {
+        const choice = await askSelection({
+            drawScreen,
+            rows,
+            enterText: 'install',
+            // sem nada marcado ainda se pode instalar só o OptiScaler
+            allowEmpty: Boolean(game.optiScalerPath),
+            getSummary: checkedRows => {
+                const newerCount = sumRows(checkedRows, 'newerInGame')
+                return [
+                    `Selected: ${checkedRows.length} | New: ${sumRows(checkedRows, 'newFiles')} | Replace: ${sumRows(checkedRows, 'changedFiles')}`,
+                    // CHANGE COLORS
+                    newerCount > 0 && redText(`\n[WARNING] ${newerCount} file(s) to replace are NEWER in the game folder than in the backup.`)
+                ]
+            }
+        })
+        if (!choice) return 'BACK'
+        selectedRows = choice.selectedRows
 
-    game.items.forEach((item, index) => {
-        const { storedPath, gamePath, displayName } = getInstallPaths(game, item)
-
-        if (item.sourceIndex !== previousSourceIndex) {
-            previousSourceIndex = item.sourceIndex
+        if (selectedRows.length > 0) {
+            // QUESTIONS / ANSWER
             // CHANGE COLORS
-            screen.block(cyanText(toDisplayPath(gamePath.slice(0, gamePath.length - path.normalize(item.targetPath).length))))
+            const answer = await askYesNoKey(yellowText(`Install ${selectedRows.length} item(s) to the game folder? (close the game first)`), 'n')
+            if (!answer) return 'BACK'
         }
-
-        const label = `    [${index + 1}] [${item.type.toUpperCase()}] ${displayName}`
-
-        if (!checkIfItemHasContent(storedPath, item.type)) {
-            // CHANGE COLORS
-            screen.add(redText(`${label} - NOT IN BACKUP (skip)`))
-            // CHANGE COLORS
-            screen.add(dimText(`        ${toDisplayPath(storedPath)}`))
-            return
-        }
-
-        let report
-        try {
-            report = analyzeInstall(storedPath, gamePath, { newFiles: 0, changedFiles: 0, unchangedFiles: 0, newerInGame: 0 })
-        } catch (err) {
-            // CHANGE COLORS
-            screen.add(redText(`${label} - CAN'T CHECK (skip): ${err.message}`))
-            return
-        }
-
-        for (const key of Object.keys(totals)) totals[key] += report[key]
-
-        if (report.newFiles + report.changedFiles === 0) {
-            // CHANGE COLORS
-            screen.add(greenText(`${label} - UP TO DATE`))
-            return
-        }
-
-        itemsToInstall.push({ type: item.type, storedPath, gamePath, displayName })
-        // CHANGE COLORS
-        screen.add(yellowText(`${label} - New: ${report.newFiles} | Replace: ${report.changedFiles}`))
-    })
-
-    printSeparator()
-    screen.block(
-        `New: ${totals.newFiles} | Replace: ${totals.changedFiles} | Unchanged: ${totals.unchangedFiles}`,
-        // CHANGE COLORS
-        totals.newerInGame > 0 && redText(`[WARNING] ${totals.newerInGame} file(s) to replace are NEWER in the game folder than in the backup.`)
-    )
-
-    const optiResult = await offerOptiScaler(game)
-    if (optiResult === 'BACK') return 'BACK'
-
-    // QUESTIONS / ANSWER
-    // CHANGE COLORS
-    const answer = await askYesNoKey(yellowText('Install to game folder? (close the game first)'), 'n')
-    if (answer === null) return 'BACK'
-    if (answer) {
-        if (itemsToInstall.length > 0) {
-            installItems(game, itemsToInstall)
-        } else {
-            // CHANGE COLORS
-            screen.block(greenText('Everything is already up to date.'))
-        }
+    } else {
+        showNothingToDo(rows)
     }
-    return true
+
+    // antes da cópia, para o OptiScaler.ini do backup ficar por cima do da instalação
+    if (await offerOptiScaler(game) === 'BACK') return 'BACK'
+
+    if (selectedRows.length === 0) return true
+    await installItems(game, selectedRows)
+    return 'BACK'
 }
 
-function installItems(game, itemsToInstall) {
+async function installItems(game, itemsToInstall) {
     screen.clear()
     printSectionTitle(`INSTALL - ${game.name.toUpperCase()}`)
 
     let failedCount = 0
+    const results = []
     // CHANGE COLORS
     screen.block(yellowText('[INSTALLING...]'))
 
@@ -1678,6 +1749,7 @@ function installItems(game, itemsToInstall) {
         )
 
         try {
+            makeDirectory(path.dirname(item.gamePath))
             const report = syncWithProgress(item.storedPath, item.gamePath)
             screen.add(
                 // CHANGE COLORS
@@ -1685,35 +1757,86 @@ function installItems(game, itemsToInstall) {
                 // CHANGE COLORS
                 dimText(`    New: ${report.newFiles} | Replaced: ${report.changedFiles} | Unchanged: ${report.unchangedFiles}`)
             )
+            // CHANGE COLORS
+            results.push({ group: item.group, name: item.name, changes: item.changes, status: greenText('[OK] Installed') })
         } catch (err) {
             failedCount++
             screen.clearProgress()
             // CHANGE COLORS
             screen.add(redText(`    [FAILED] ${err.message}`))
+            // CHANGE COLORS
+            results.push({ group: item.group, name: item.name, status: redText(`[FAILED] ${err.message}`) })
         }
     }
 
     // CHANGE COLORS
-    screen.block(failedCount > 0 ? redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`) : greenText('[PROCESS FINISHED]'))
+    const finishedText = failedCount > 0 ? redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`) : greenText('[PROCESS FINISHED]')
+    screen.block(finishedText)
+    await waitWithDetails(`INSTALL - ${game.name.toUpperCase()}`, results, finishedText)
 }
 
-async function runBackup(game) {
-    const folderExists = await checkGameFolder(game)
-    if (folderExists === 'BACK') return 'BACK'
-    if (!folderExists) return true
+// ===== MENU DO JOGO =====
 
-    // QUESTIONS / ANSWER
-    // CHANGE COLORS
-    const doCopy = await askYesNoKey(yellowText('Copy files to backup?'), 'y')
-    if (doCopy === null) return 'BACK'
-    const itemsWithStatus = await checkBackupItems(game)
-    if (itemsWithStatus === 'BACK') return 'BACK'
-    const toDelete = await askDeletePlan(itemsWithStatus, doCopy)
-    if (toDelete === 'BACK') return 'BACK'
+// Menu simples de opções. Devolve a key escolhida ou null (Esc)
+async function askAction(mode, title, options, messages = []) {
+    const chosenOption = await askChoiceWithArrows({
+        drawScreen: () => {
+            screen.clear()
+            // CHANGE COLORS
+            printMainTitle(purpleText(MENU_TEXTS[mode].subtitle))
+            screen.block(messages)
+        },
+        // CHANGE COLORS
+        heading: yellowText(`[${title}]`),
+        options,
+        // CHANGE COLORS
+        renderOption: (option, isSelected) => isSelected ? greenText(`> ${option.label}`) : `  ${option.label}`,
+        // CHANGE COLORS
+        hintText: dimText('Up/Down = move | Enter = select | Esc = back')
+    })
+    return chosenOption ? chosenOption.key : null
+}
 
-    await executeBackup(game, itemsWithStatus, toDelete, doCopy)
+async function runManageSave(mode, game) {
+    const actions = { copy: runSaveCopy, restore: runRestoreSave, new_game: runNewGame }
 
-    return true
+    while (true) {
+        const key = await askAction(mode, `MANAGE SAVE - ${game.name.toUpperCase()}`, [
+            { key: 'copy', label: 'Save a copy' },
+            { key: 'restore', label: 'Restore a copy' },
+            { key: 'new_game', label: 'Start new game' }
+        ])
+        if (!key) return
+
+        // QUESTIONS / ANSWER
+        if (await actions[key](game) !== 'BACK') await waitOrBack('Press enter to return to the menu...')
+    }
+}
+
+// Esc volta à lista de jogos
+async function runGameMenu(mode, game) {
+    const options = [
+        { key: 'backup', label: 'Back up' },
+        { key: 'install', label: 'Install' },
+        mode === 'saves' && game.items.some(item => item.restartKeep !== undefined) && { key: 'manage', label: 'Manage save' },
+        { key: 'folders', label: 'Open folders' }
+    ].filter(Boolean)
+
+    let messages = []
+
+    while (true) {
+        const key = await askAction(mode, game.name.toUpperCase(), options, messages)
+        if (!key) return
+        messages = []
+
+        if (key === 'folders') messages = openFolders(game)
+        else if (key === 'manage') await runManageSave(mode, game)
+        else {
+            const runAction = key === 'backup' ? runBackup : runInstall
+            // QUESTIONS / ANSWER
+            if (await runAction(game) !== 'BACK') await waitOrBack('Press enter to return to the menu...')
+        }
+    }
 }
 
 async function runDeleteTestFolder() {

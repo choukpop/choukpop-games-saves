@@ -380,7 +380,8 @@
                     "backupFolder": "AppData",
                     "items": [
                         { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit.json", "subFolder": "MODDED/CONFIGS" },
-                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_NodeCosts.json", "subFolder": "MODDED/CONFIGS" }
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_NodeCosts.json", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_NodeCosts.json.backup", "subFolder": "MODDED/CONFIGS" }
                     ]
                 }
             ]
