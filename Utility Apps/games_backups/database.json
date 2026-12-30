@@ -214,8 +214,7 @@
 
     "mods_configs": [
         {
-            "id": 1,
-            "name": "Stellar Blade OLD CNS",
+            "name": "Stellar Blade",
             "categories": ["mods"],
             "folderName": "Stellar Blade",
             "isMod": true,
@@ -223,26 +222,45 @@
                 {
                     "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
                     "items": [
-                        { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/OLD MODS" },
-                        { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/OLD MODS" },
-                        { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods", "subFolder": "MODDED/OLD MODS" },
-                        { "type": "folder", "targetPath": "SB/Content/Paks/~mods", "subFolder": "MODDED/CNS MODS FILES" }
+                        { "type": "folder", "targetPath": "SB/Content/Paks/~mods/ChouKpop", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "SB/Content/Paks/~mods/ImprovedPerfectDefense Extended", "subFolder": "MODDED/MODS" }
                     ]
                 }
-            ]
-        },
-        {
-            "id": 1.1,
-            "name": "Stellar Blade NEW CNS",
-            "categories": ["mods"],
-            "folderName": "Stellar Blade",
-            "isMod": true,
-            "sources": [
+            ],
+            "groups": [
                 {
+                    "name": "UE4SS",
                     "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
                     "items": [
-                        { "type": "file", "targetPath": "SB/Binaries/Win64/version.dll", "subFolder": "MODDED/NEW MODS" },
-                        { "type": "folder", "targetPath": "SB/DNA", "subFolder": "MODDED/NEW MODS" }
+                        { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss", "subFolder": "MODDED/UE4SS", "ignore": ["Mods/DekCNS", "Mods/CNSToggle"] },
+                        { "type": "file", "targetPath": "SB/Binaries/Win64/dwmapi.dll", "subFolder": "MODDED/UE4SS" }
+                    ]
+                },
+                {
+                    "name": "CNS",
+                    "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+                    "requires": ["UE4SS"],
+                    "items": [
+                        { "type": "folder", "targetPath": "SB/Content/Paks/~mods/CustomNanosuitSystem", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods/CNS", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss/Mods/DekCNS", "subFolder": "MODDED/MODS" }
+                    ]
+                },
+                {
+                    "name": "Animation Tool",
+                    "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+                    "requires": ["UE4SS"],
+                    "items": [
+                        { "type": "folder", "targetPath": "SB/Content/Paks/~mods/exorbic", "subFolder": "MODDED/MODS" },
+                        { "type": "folder", "targetPath": "SB/Content/Paks/LogicMods/HD-ATOOL_P", "subFolder": "MODDED/MODS" }
+                    ]
+                },
+                {
+                    "name": "CNS Toggle",
+                    "saveBase": "E:/Programas/Steam/steamapps/common/StellarBlade",
+                    "requires": ["UE4SS"],
+                    "items": [
+                        { "type": "folder", "targetPath": "SB/Binaries/Win64/ue4ss/Mods/CNSToggle", "subFolder": "MODDED/MODS" }
                     ]
                 }
             ]
