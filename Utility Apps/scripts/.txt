@@ -1,0 +1,1 @@
+python -m PyInstaller --onefile --noconsole --collect-all webview --collect-all winpty --name "ChouKpop Tools" app.py

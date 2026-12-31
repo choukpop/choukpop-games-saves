@@ -1152,7 +1152,7 @@ async function waitWithDetails(title, results, footer) {
 
 async function executeBackup(game, selectedRows, mirror, allRows) {
     screen.clear()
-    printSectionTitle(`BACKUP - ${game.name.toUpperCase()}`)
+    printSectionTitle(`Backup - ${game.name.toUpperCase()}`)
     screen.block(yellowText(mirror ? '[MIRRORING...]' : '[COPYING...]'))
     let failedCount = 0
     const results = []
@@ -1192,20 +1192,20 @@ async function executeBackup(game, selectedRows, mirror, allRows) {
     }
     const finishedText = failedCount > 0 ? redText(`[PROCESS FINISHED WITH ${failedCount} ERROR(S)]`) : greenText('[PROCESS FINISHED]')
     screen.block(finishedText)
-    await waitWithDetails(`BACKUP - ${game.name.toUpperCase()}`, results, finishedText)
+    await waitWithDetails(`Backup - ${game.name.toUpperCase()}`, results, finishedText)
 }
 
 async function runBackup(game) {
     const drawScreen = () => {
         screen.clear()
-        printSectionTitle(`BACKUP - ${game.name.toUpperCase()}`)
+        printSectionTitle(`Backup - ${game.name.toUpperCase()}`)
         if (game.groups && game.groups.length > 0) {
             screen.block(formatInstalledGroups(game), getConflictWarning(game))
         }
     }
     drawScreen()
     const rows = getAllGameItems(game).map(item => createBackupRow(game, item))
-    if (!rows.some(row => row.selectable)) { showNothingToDo(`BACKUP - ${game.name.toUpperCase()}`, rows); return true }
+    if (!rows.some(row => row.selectable)) { showNothingToDo(`Backup - ${game.name.toUpperCase()}`, rows); return true }
     while (true) {
         const choice = await askSelection({
             drawScreen, rows, enterText: 'update', allowMirror: true,
@@ -1816,7 +1816,7 @@ async function runGameMenu(mode, game) {
             : []
         const backupStatus = getBackupStatusLabel(game)
         const options = [
-            { key: 'backup', label: backupStatus ? `BACKUP ${backupStatus}` : 'BACKUP' },
+            { key: 'backup', label: backupStatus ? `Backup ${backupStatus}` : 'Backup' },
             { key: 'install', label: 'Install' },
             game.groups.length > 0 && { key: 'uninstall', label: 'Uninstall' },
             mode === 'saves' && game.items.some(item => item.restartKeep !== undefined) && { key: 'manage', label: 'Manage save' },
