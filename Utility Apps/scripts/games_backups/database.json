@@ -398,8 +398,14 @@
                     "backupFolder": "AppData",
                     "items": [
                         { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit.json", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_Profiles.json", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_FillTrash.json", "subFolder": "MODDED/CONFIGS" },
                         { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_NodeCosts.json", "subFolder": "MODDED/CONFIGS" },
-                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_NodeCosts.json.backup", "subFolder": "MODDED/CONFIGS" }
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_NodeCosts.json.backup", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_Profiles.json", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_Stats.json", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "file", "targetPath": "FactoryGame/Saved/PioneerToolkit_Teleports.json", "subFolder": "MODDED/CONFIGS" },
+                        { "type": "folder", "targetPath": "FactoryGame/Saved/PioneerToolkit_BlueprintCategories", "subFolder": "MODDED/CONFIGS" }
                     ]
                 }
             ]

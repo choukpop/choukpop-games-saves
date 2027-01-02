@@ -16,7 +16,6 @@ const readline = require('readline')
 // ============================================================================
 const STATE_FILE = path.join(__dirname, 'meals_state.json')
 
-// CHANGE COLORS
 // DEV_MODE = true -> a pergunta de calendário expirado aparece SEMPRE (ignora a data de hoje)
 const DEV_MODE = false
 
